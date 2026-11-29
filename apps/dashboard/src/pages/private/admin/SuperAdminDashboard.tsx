@@ -38,6 +38,7 @@ import {
 } from "@/lib/store/api/services/user.service"
 import { Skeleton } from "@repo/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs"
+import { ConfirmDialog } from "@/components/common/dialog/ConfirmDialog"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card"
 import { Button } from "@repo/ui/button"
 import { Badge } from "@repo/ui/badge"
@@ -184,11 +185,14 @@ export const SuperAdminDashboard: React.FC = () => {
     }
   }
 
-  const handleDeletePlan = async (planId: string) => {
-    if (!confirm(t("Are you sure you want to delete or archive this plan?"))) return
+  const [planToDelete, setPlanToDelete] = useState<string | null>(null)
+
+  const handleConfirmDeletePlan = async () => {
+    if (!planToDelete) return
     try {
-      const res = await deletePlan(planId).unwrap()
+      const res = await deletePlan(planToDelete).unwrap()
       toast.success(res?.message || t("Subscription plan deleted/archived successfully"))
+      setPlanToDelete(null)
     } catch (err: any) {
       toast.error(err?.data?.message || t("Failed to delete plan"))
     }
@@ -578,7 +582,7 @@ export const SuperAdminDashboard: React.FC = () => {
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                                onClick={() => handleDeletePlan(p._id)}
+                                onClick={() => setPlanToDelete(p._id)}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -914,6 +918,16 @@ export const SuperAdminDashboard: React.FC = () => {
           </DialogContent>
         </Dialog>
       )}
+
+      <ConfirmDialog
+        open={Boolean(planToDelete)}
+        onOpenChange={(open) => !open && !isDeletingPlan && setPlanToDelete(null)}
+        title={t("Are you sure you want to delete or archive this plan?")}
+        confirmText={t("delete")}
+        cancelText={t("cancel")}
+        isLoading={isDeletingPlan}
+        onConfirm={handleConfirmDeletePlan}
+      />
     </div>
   )
 }

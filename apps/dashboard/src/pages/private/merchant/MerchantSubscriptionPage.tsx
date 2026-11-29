@@ -35,7 +35,7 @@ import { useSelector } from "react-redux"
 
 type BillingCycle = "monthly" | "half_yearly" | "yearly"
 
-export const reduxProfileSubscriptionPage: React.FC = () => {
+export const MerchantSubscriptionPage: React.FC = () => {
   const { t } = useTranslation()
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly")
   const [selectedPlanId, setSelectedPlanId] = useState<string>("")
@@ -359,4 +359,4 @@ export const reduxProfileSubscriptionPage: React.FC = () => {
   )
 }
 
-export default reduxProfileSubscriptionPage
+export default MerchantSubscriptionPage

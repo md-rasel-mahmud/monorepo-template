@@ -7,6 +7,8 @@ import { Card, CardContent } from '@repo/ui/card'
 import { Badge } from '@repo/ui/badge'
 import { API_BASE_URL } from '@/lib/api'
 
+export const dynamic = 'force-dynamic'
+
 interface BlogPost {
   _id: string
   title: string

@@ -36,3 +36,10 @@ pnpm + Turborepo monorepo for **Daktar Khata**, a Multi-tenant clinic management
 ## Generated artifacts
 
 - Backend regenerates and commits `apps/backend/docs.yaml` (Swagger/OpenAPI) on every startup. Changes to it from a run aren't meaningful edits; it also serves `/api-docs`.
+
+## UI & Frontend Standards (Strict Requirements)
+
+- **Shadcn Select Only**: NEVER use native HTML `<select>` and `<option>`. Always import and use `@repo/ui/select` (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectGroup`, `SelectItem`).
+- **No Native Alert/Confirm**: NEVER use `window.alert()`, `window.confirm()`, `alert()`, or `confirm()`. Always use `@repo/ui/alert-dialog` / `Dialog` for confirmations and `sonner` (`toast.success` / `toast.error`) for notifications.
+- **100% Complete Translations**: All user-facing strings must have entries in both `apps/dashboard/src/lib/i18n/en.json` and `apps/dashboard/src/lib/i18n/bn.json`. Never leave raw untranslated keys.
+- **Zod Resolvers**: Avoid `.default(...)` in Zod schemas when paired with `zodResolver` to prevent `z.input` vs `z.infer` typing mismatch; use `useForm({ defaultValues: ... })` instead.

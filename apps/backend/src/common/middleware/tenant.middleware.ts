@@ -6,6 +6,7 @@ import { collectionsName } from "../../constant";
 import { MerchantDocument } from "../../modules/merchant/schema/merchant.schema";
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       tenant?: MerchantDocument | null;

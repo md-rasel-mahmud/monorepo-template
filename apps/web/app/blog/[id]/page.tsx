@@ -6,6 +6,8 @@ import { LandingFooter as Footer } from '../../landing/components/footer'
 import { API_BASE_URL } from '@/lib/api'
 import { Badge } from '@repo/ui/badge'
 
+export const dynamic = 'force-dynamic'
+
 const fallbackBlogs: Record<string, any> = {
   '1': {
     title: 'Transforming Paper Registers into Digital Khata',

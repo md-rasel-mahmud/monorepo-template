@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@repo/ui/select"
+import { ConfirmDialog } from "@/components/common/dialog/ConfirmDialog"
 import {
   Mail,
   MailOpen,
@@ -98,16 +99,23 @@ export const ManageContactMessages: React.FC = () => {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t("Are you sure you want to delete this message?"))) return
+  const [messageToDelete, setMessageToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  const handleConfirmDelete = async () => {
+    if (!messageToDelete) return
+    setIsDeleting(true)
     try {
-      await deleteMessage(id).unwrap()
+      await deleteMessage(messageToDelete).unwrap()
       toast.success(t("Message deleted successfully"))
-      if (selectedMessage?._id === id) {
+      if (selectedMessage?._id === messageToDelete) {
         setIsDetailOpen(false)
       }
+      setMessageToDelete(null)
     } catch (err: any) {
       toast.error(err?.data?.message || t("Failed to delete message"))
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -280,7 +288,7 @@ export const ManageContactMessages: React.FC = () => {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-destructive hover:bg-destructive/10 cursor-pointer"
-                            onClick={() => handleDelete(msg._id)}
+                            onClick={() => setMessageToDelete(msg._id)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -415,6 +423,17 @@ export const ManageContactMessages: React.FC = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(messageToDelete)}
+        onOpenChange={(open) => !open && !isDeleting && setMessageToDelete(null)}
+        title={t("Are you sure you want to delete this message?")}
+        description={t("Message content and inquiry records will be permanently removed.")}
+        confirmText={t("delete")}
+        cancelText={t("cancel")}
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   )
 }

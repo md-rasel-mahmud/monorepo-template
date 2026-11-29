@@ -273,6 +273,15 @@ export const admissionApi = api.injectEndpoints({
       invalidatesTags: ["Beds"],
     }),
 
+    updateBed: builder.mutation<BedItem, { id: string; body: any }>({
+      query: ({ id, body }) => ({
+        url: `bed/${id}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Beds", "Admissions"],
+    }),
+
     deleteBed: builder.mutation<any, string>({
       query: (id) => ({
         url: `bed/${id}`,
@@ -319,6 +328,7 @@ export const {
   useDeleteRoomMutation,
   useGetBedsQuery,
   useCreateBedMutation,
+  useUpdateBedMutation,
   useDeleteBedMutation,
   useUpdateBedStatusMutation,
   useGetBedAvailabilitySummaryQuery,

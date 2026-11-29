@@ -123,7 +123,7 @@ export class PayrollService {
 
       let baseSalary = staff.salary || 0;
       let attendanceDays = 0;
-      let attendanceAdjustment = 0;
+      const attendanceAdjustment = 0;
 
       // Calculate attendance for DAILY salary workers
       if (staff.salaryType === SalaryType.DAILY) {
