@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateClinicDto {
   @ApiProperty({
@@ -38,6 +38,7 @@ export class CreateClinicDto {
     description: "Is this the main clinic branch",
     example: true,
   })
+  @IsBoolean()
   @IsOptional()
   isMainBranch?: boolean;
 
@@ -45,6 +46,7 @@ export class CreateClinicDto {
     description: "Is this clinic branch active",
     example: true,
   })
+  @IsBoolean()
   @IsOptional()
   active?: boolean;
 }

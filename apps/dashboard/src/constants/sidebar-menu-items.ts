@@ -2,6 +2,7 @@ import { RolesEnum } from "@/enums/role.enum"
 import { PermissionKeyEnum } from "@/enums/permission.enum"
 import {
   Banknote,
+  Building2,
   Calendar,
   CreditCard,
   FileText,
@@ -229,6 +230,12 @@ export const sidebarMenuItems = [
     path: "/admin",
     icon: Home,
     label: "Dashboard",
+    roles: [RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN],
+  },
+  {
+    path: "/admin/merchants",
+    icon: Building2,
+    label: "Merchants",
     roles: [RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN],
   },
   {

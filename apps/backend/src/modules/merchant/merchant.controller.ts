@@ -12,9 +12,16 @@ import {
 import { MerchantService } from "./merchant.service";
 import { CreateMerchantDto } from "./dto/create-merchant.dto";
 import { UpdateMerchantDto } from "./dto/update-merchant.dto";
+import {
+  AssignMerchantSubscriptionDto,
+  ResetMerchantPasswordDto,
+  UpdateMerchantStatusDto,
+} from "./dto/merchant-admin.dto";
+import { CreateClinicDto } from "../clinic/dto/create-clinic.dto";
+import { UpdateClinicDto } from "../clinic/dto/update-clinic.dto";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { Public } from "../../common";
-import { RolesEnum, Status } from "../../constant";
+import { RolesEnum } from "../../constant";
 import { CurrentTenant } from "../../common/decorators/tenant.decorator";
 
 @Controller("merchants")
@@ -76,7 +83,7 @@ export class MerchantController {
   @Post()
   @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
   create(@Body() createMerchantDto: CreateMerchantDto) {
-    return this.merchantService.create(createMerchantDto);
+    return this.merchantService.createByAdmin(createMerchantDto);
   }
 
   @Get("aggregated/overview")
@@ -85,13 +92,71 @@ export class MerchantController {
     return this.merchantService.getMerchantsWithAggregates();
   }
 
+  @Get(":id/details")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  findDetails(@Param("id") id: string) {
+    return this.merchantService.findOneDetails(id);
+  }
+
   @Patch(":id/status")
   @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
   updateStatus(
     @Param("id") id: string,
-    @Body("status") status: Status
+    @Body() dto: UpdateMerchantStatusDto
   ) {
-    return this.merchantService.updateStatus(id, status);
+    return this.merchantService.updateStatus(id, dto.status);
+  }
+
+  @Patch(":id/subscription")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  assignSubscription(
+    @Param("id") id: string,
+    @Body() dto: AssignMerchantSubscriptionDto
+  ) {
+    return this.merchantService.assignSubscription(id, dto);
+  }
+
+  @Patch(":id/reset-password")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  resetPassword(
+    @Param("id") id: string,
+    @Body() dto: ResetMerchantPasswordDto
+  ) {
+    return this.merchantService.resetPassword(id, dto.password);
+  }
+
+  @Get(":id/clinics")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  listClinics(@Param("id") id: string) {
+    return this.merchantService.listClinics(id);
+  }
+
+  @Post(":id/clinics")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  createClinic(
+    @Param("id") id: string,
+    @Body() dto: CreateClinicDto
+  ) {
+    return this.merchantService.createClinic(id, dto);
+  }
+
+  @Patch(":id/clinics/:clinicId")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  updateClinic(
+    @Param("id") id: string,
+    @Param("clinicId") clinicId: string,
+    @Body() dto: UpdateClinicDto
+  ) {
+    return this.merchantService.updateClinic(id, clinicId, dto);
+  }
+
+  @Delete(":id/clinics/:clinicId")
+  @Roles(RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN)
+  deleteClinic(
+    @Param("id") id: string,
+    @Param("clinicId") clinicId: string
+  ) {
+    return this.merchantService.deleteClinic(id, clinicId);
   }
 
   @Get()

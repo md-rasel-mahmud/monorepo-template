@@ -9,11 +9,13 @@ import {
   IsEnum,
   IsEmail,
   IsMobilePhone,
+  IsIn,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Types } from "mongoose";
 import { PersonDto } from "../../../common/dto/person.dto";
 import { RolesEnum, Status } from "../../../constant";
+import { SubscriptionStatus } from "../../../constant/enums/status.enum";
 
 export class CreateMerchantDto extends PersonDto {
   @ApiProperty({
@@ -80,13 +82,13 @@ export class CreateMerchantDto extends PersonDto {
   @IsNotEmpty()
   clinicAddress: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: "Clinic license or registration number",
     example: "LIC-2025-0345",
   })
   @IsString()
-  @IsNotEmpty()
-  licenseNumber: string;
+  @IsOptional()
+  licenseNumber?: string;
 
   @ApiPropertyOptional({
     description: "Subdomain for tenant (e.g. apollo)",
@@ -151,4 +153,27 @@ export class CreateMerchantDto extends PersonDto {
   @IsEnum(Status)
   @IsOptional()
   status?: Status = Status.ACTIVE;
+
+  @ApiPropertyOptional({
+    description: "Subscription plan ID assigned to the merchant",
+  })
+  @IsMongoId()
+  @IsOptional()
+  subscriptionPackage?: string;
+
+  @ApiPropertyOptional({
+    enum: SubscriptionStatus,
+    description: "Initial subscription status",
+  })
+  @IsEnum(SubscriptionStatus)
+  @IsOptional()
+  subscriptionStatus?: SubscriptionStatus;
+
+  @ApiPropertyOptional({
+    enum: ["demo", "monthly", "half_yearly", "yearly", "custom"],
+    description: "Billing cycle used to compute initial subscription duration",
+  })
+  @IsIn(["demo", "monthly", "half_yearly", "yearly", "custom"])
+  @IsOptional()
+  billingCycle?: "demo" | "monthly" | "half_yearly" | "yearly" | "custom";
 }

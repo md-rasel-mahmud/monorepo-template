@@ -1,6 +1,8 @@
 import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import StatsCard from "@/components/dashboard/StatsCard"
+import { MerchantFormDialog } from "./merchants/MerchantFormDialog"
 import {
   Users,
   Banknote,
@@ -40,7 +42,7 @@ import { Skeleton } from "@repo/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs"
 import { ConfirmDialog } from "@/components/common/dialog/ConfirmDialog"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card"
-import { Button } from "@repo/ui/button"
+import { Button, buttonVariants } from "@repo/ui/button"
 import { Badge } from "@repo/ui/badge"
 import { Input } from "@repo/ui/input"
 import { Label } from "@repo/ui/label"
@@ -80,6 +82,7 @@ export const SuperAdminDashboard: React.FC = () => {
     : (merchantsData as any)?.data || []
   const [updateMerchantStatus] = useUpdateMerchantStatusMutation()
   const [merchantSearch, setMerchantSearch] = useState("")
+  const [isCreateMerchantOpen, setIsCreateMerchantOpen] = useState(false)
 
   // Subscription state
   const { data: plansData = [], isLoading: isLoadingPlans } =
@@ -224,10 +227,11 @@ export const SuperAdminDashboard: React.FC = () => {
   const filteredMerchants = (Array.isArray(merchants) ? merchants : []).filter((m: any) => {
     if (!merchantSearch) return true
     const q = merchantSearch.toLowerCase()
+    const phone = m.mobile || m.phone || m.user?.phone || ""
     return (
       m.clinicName?.toLowerCase().includes(q) ||
       m.name?.toLowerCase().includes(q) ||
-      m.phone?.includes(q) ||
+      phone.toLowerCase().includes(q) ||
       m.subdomain?.toLowerCase().includes(q) ||
       m.domain?.toLowerCase().includes(q)
     )
@@ -336,14 +340,32 @@ export const SuperAdminDashboard: React.FC = () => {
                 </CardDescription>
               </div>
 
-              <div className="relative w-full max-w-xs">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={t("Filter by name, clinic, domain...")}
-                  value={merchantSearch}
-                  onChange={(e) => setMerchantSearch(e.target.value)}
-                  className="pl-8"
-                />
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder={t("Filter by name, clinic, domain...")}
+                    value={merchantSearch}
+                    onChange={(e) => setMerchantSearch(e.target.value)}
+                    className="pl-8"
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link to="/admin/merchants" />}
+                >
+                  <Building2 data-icon="inline-start" />
+                  {t("open_merchant_console")}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setIsCreateMerchantOpen(true)}
+                >
+                  <Plus data-icon="inline-start" />
+                  {t("create_merchant")}
+                </Button>
               </div>
             </CardHeader>
 
@@ -397,13 +419,17 @@ export const SuperAdminDashboard: React.FC = () => {
                                 {m.clinicName}
                               </div>
                               <div className="text-xs text-muted-foreground">
-                                {m.name} • {m.phone}
+                                {m.name} • {m.mobile || m.phone || m.user?.phone || "-"}
                               </div>
                             </td>
 
                             <td className="px-4 py-3.5">
                               <code className="rounded bg-muted px-2 py-0.5 text-xs font-mono font-medium text-primary">
-                                {m.subdomain ? `${m.subdomain}.localhost` : m.domain || "-"}
+                                {m.subdomain
+                                  ? `${m.subdomain}.localhost`
+                                  : m.domain && m.domain !== ".localhost"
+                                    ? m.domain
+                                    : "-"}
                               </code>
                             </td>
 
@@ -442,10 +468,14 @@ export const SuperAdminDashboard: React.FC = () => {
 
                             <td className="px-4 py-3.5 text-right">
                               <DropdownMenu>
-                                <DropdownMenuTrigger>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
+                                <DropdownMenuTrigger
+                                  className={buttonVariants({
+                                    variant: "ghost",
+                                    size: "icon-sm",
+                                  })}
+                                  aria-label={t("Actions")}
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                   <DropdownMenuLabel>{t("Change Account Status")}</DropdownMenuLabel>
@@ -927,6 +957,12 @@ export const SuperAdminDashboard: React.FC = () => {
         cancelText={t("cancel")}
         isLoading={isDeletingPlan}
         onConfirm={handleConfirmDeletePlan}
+      />
+
+      <MerchantFormDialog
+        open={isCreateMerchantOpen}
+        onOpenChange={setIsCreateMerchantOpen}
+        merchant={null}
       />
     </div>
   )

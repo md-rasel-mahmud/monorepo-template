@@ -10,6 +10,7 @@ const AdminDashboard = lazy(() => import("@/pages/private/admin/Dashboard"))
 const ManageDoctors = lazy(() => import("@/pages/private/admin/ManageDoctors"))
 const ManageUsers = lazy(() => import("@/pages/private/admin/ManageUsers"))
 const SuperAdminDashboard = lazy(() => import("@/pages/private/admin/SuperAdminDashboard"))
+const ManageMerchants = lazy(() => import("@/pages/private/admin/ManageMerchants"))
 const ManageBlogs = lazy(() => import("@/pages/private/admin/ManageBlogs"))
 const ManageContactMessages = lazy(
   () => import("@/pages/private/admin/ManageContactMessages")
@@ -348,6 +349,11 @@ export const privateRoutes = [
   {
     path: "/admin",
     element: withSuspense(<SuperAdminDashboard />),
+    allowRoutes: [RolesEnum.SUPER_ADMIN, RolesEnum.ADMIN],
+  },
+  {
+    path: "/admin/merchants",
+    element: withSuspense(<ManageMerchants />),
     allowRoutes: [RolesEnum.SUPER_ADMIN, RolesEnum.ADMIN],
   },
   {

@@ -11,6 +11,8 @@ import { PatientSchema } from "../patient/schema/patient.schema";
 import { StaffSchema } from "../staff/schema/staff.schema";
 import { SubscriptionSchema } from "../subscription/subscription.schema";
 import { clinicsSchema } from "../clinic/schema/clinic.schema";
+import { AppointmentSchema } from "../appointment/schema/appointment.schema";
+import { InvoiceSchema } from "../invoice/schema/invoice.schema";
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { clinicsSchema } from "../clinic/schema/clinic.schema";
       { name: collectionsName.staff, schema: StaffSchema },
       { name: collectionsName.subscription, schema: SubscriptionSchema },
       { name: collectionsName.clinic, schema: clinicsSchema },
+      { name: collectionsName.appointment, schema: AppointmentSchema },
+      { name: collectionsName.invoice, schema: InvoiceSchema },
     ]),
   ],
   controllers: [MerchantController],
