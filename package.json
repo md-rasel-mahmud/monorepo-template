@@ -1,16 +1,22 @@
 {
-  "name": "dk",
+  "name": "rajshahir-hat",
+  "version": "1.0.0",
+  "description": "Rajshahir Hat is a modern full-stack e-commerce starter boilerplate built with NestJS, MongoDB, React, and Next.js.",
+  "author": "Rajshahir Hat Team",
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
+    "dev": "turbo run dev --ui=tui",
+    "dev:stream": "turbo run dev --ui=stream",
+    "docs:sync": "node scripts/sync-docs.mjs",
+    "docs:check": "node scripts/sync-docs.mjs --check",
+    "lint": "pnpm docs:check && turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
     "prettier": "3.9.6",
-    "turbo": "^2.10.12",
+    "turbo": "^2.11.13",
     "typescript": "^6.0.0"
   },
   "packageManager": "pnpm@11.25.0",

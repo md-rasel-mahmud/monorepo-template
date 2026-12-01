@@ -1,30 +1,25 @@
 import {
-  Controller,
-  Post,
+  BadRequestException,
   Body,
+  Controller,
   HttpCode,
   HttpStatus,
+  Post,
   UseGuards,
-  BadRequestException,
 } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
-import { AuthService } from "./auth.service";
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../common";
-import { AuthDto, RegisterDto } from "./dto/auth.dto";
-import { InjectConnection } from "@nestjs/mongoose";
-import { Connection } from "mongoose";
+import { APP_INFO } from "../../config";
 import { RolesEnum } from "../../constant";
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from "@nestjs/swagger";
-import { CurrentTenant } from "../../common/decorators/tenant.decorator";
+import { AuthService } from "./auth.service";
+import { AuthDto, RegisterDto } from "./dto/auth.dto";
 
 @ApiTags("Authentication")
 @Controller("auth")
 @UseGuards(ThrottlerGuard)
 export class AuthController {
-  constructor(
-    private readonly authService: AuthService,
-    @InjectConnection() private readonly connection: Connection
-  ) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Post("/login")
   @Public()
@@ -42,12 +37,8 @@ export class AuthController {
     status: 401,
     description: "Invalid credentials",
   })
-  async login(
-    @Body() authDto: AuthDto,
-    @CurrentTenant() tenant?: any
-  ) {
-    const res = await this.authService.logIn(authDto, tenant);
-
+  async login(@Body() authDto: AuthDto) {
+    const res = await this.authService.logIn(authDto);
     return { data: res, message: "Login success" };
   }
 
@@ -56,8 +47,7 @@ export class AuthController {
   @ApiOperation({ summary: "User registration" })
   @ApiBody({
     type: RegisterDto,
-    description:
-      "Registration details for creating a new user account (PATIENT, MERCHANT, or DOCTOR).",
+    description: "Registration details for creating a new user account",
   })
   @ApiResponse({
     status: 201,
@@ -65,37 +55,23 @@ export class AuthController {
   })
   @ApiResponse({
     status: 400,
-    description: "Invalid role or registration data",
+    description: "Invalid registration data",
   })
-  async signup(
-    @Body() createUserDto: RegisterDto,
-    @CurrentTenant() currentTenant?: any
-  ) {
-    const allowedRoles = [RolesEnum.PATIENT, RolesEnum.MERCHANT, RolesEnum.DOCTOR];
-    if (createUserDto.role && !allowedRoles.includes(createUserDto.role)) {
+  async signup(@Body() createUserDto: RegisterDto) {
+    if (createUserDto.role && createUserDto.role !== RolesEnum.USER) {
       throw new BadRequestException(
-        "Self-registration is only allowed for Patient, Clinic Owner, or Doctor"
+        "Self-registration is only allowed for standard users",
       );
     }
 
-    const session = await this.connection.startSession();
+    const result = await this.authService.signup({
+      ...createUserDto,
+      role: RolesEnum.USER,
+    });
 
-    try {
-      const result = await this.authService.signup(
-        {
-          ...createUserDto,
-          role: createUserDto.role || RolesEnum.PATIENT,
-          merchant: createUserDto.merchant || (currentTenant ? currentTenant._id?.toString() : undefined),
-        },
-        session
-      );
-
-      return {
-        data: result,
-        message: `Welcome to Daktar Khata, Signup successful`,
-      };
-    } catch (error) {
-      throw error;
-    }
+    return {
+      data: result,
+      message: `Welcome to ${APP_INFO.appName}, Signup successful`,
+    };
   }
 }

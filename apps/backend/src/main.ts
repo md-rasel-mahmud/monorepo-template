@@ -10,6 +10,7 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { OpenAPIObject, SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
+import { APP_INFO } from "./config";
 import { HttpExceptionFilter, I18nInterceptor, ErrorFormatter } from "./common";
 import { MongoExceptionFilter } from "./common/http-exception/mongo-exeption.filter";
 
@@ -17,13 +18,6 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
-  // Use raw body parser only for payment webhook endpoints so we can verify HMAC exactly
-  // We mount the raw parser on the specific webhook routes to avoid interfering with
-  // JSON body parsing and DTO validation for other payment endpoints like /payment/initiate
-  // Note: the global prefix 'api/v1' is applied below, so we include it here.
-  app.use("/api/v1/payment/success", express.raw({ type: "*/*" }));
-  app.use("/api/v1/payment/fail", express.raw({ type: "*/*" }));
-  app.use("/api/v1/payment/cancel", express.raw({ type: "*/*" }));
 
   // Static files for uploaded images
   const uploadsDir = path.join(process.cwd(), "uploads");
@@ -77,9 +71,9 @@ async function bootstrap() {
 
   // Build Swagger document dynamically from your controllers and decorators
   const builder = new DocumentBuilder()
-    .setTitle("ClinicFlow API")
-    .setDescription("ClinicFlow backend API documentation")
-    .setVersion("1.0")
+    .setTitle(`${APP_INFO.appName} API`)
+    .setDescription(APP_INFO.description)
+    .setVersion(APP_INFO.version)
     .addBearerAuth(
       { type: "http", scheme: "bearer", bearerFormat: "JWT" },
       "jwt",

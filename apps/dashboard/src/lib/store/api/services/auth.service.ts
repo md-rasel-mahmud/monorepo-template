@@ -1,39 +1,38 @@
-// @ts-nocheck
-// Need to use the React-specific entry point to import createApi
-
-import { RolesEnum } from "@/enums/role.enum"
 import { api } from "@/lib/store/api"
 import { setUser } from "@/lib/store/slices/auth.slice"
 import { errorSetter } from "@/lib/utils"
 import { userApi } from "./user.service"
 
-// Define a service using a base URL and expected endpoints
+interface AuthMutationArg {
+  postBody: Record<string, unknown>
+  setError?: (field: any, error: { type: string; message: string }) => void
+  navigate?: (to: string, options?: { replace?: boolean }) => void
+}
+
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    signup: builder.mutation({
+    signup: builder.mutation<any, AuthMutationArg>({
       query: ({ postBody }) => ({
         url: "auth/signup",
         method: "POST",
         body: postBody,
       }),
-      async onQueryStarted(
-        { setError, navigate },
-        { dispatch, queryFulfilled }
-      ) {
+      async onQueryStarted({ setError, navigate }, { queryFulfilled }) {
         try {
           const { data } = await queryFulfilled
 
-          if (data) {
+          if (data && navigate) {
             navigate("/auth/login")
           }
         } catch (error) {
-          // Handle error if needed
-          errorSetter(error, setError)
+          if (setError) {
+            errorSetter(error as any, setError as any)
+          }
         }
       },
     }),
 
-    login: builder.mutation({
+    login: builder.mutation<any, AuthMutationArg>({
       query: ({ postBody }) => ({
         url: "auth/login",
         method: "POST",
@@ -45,60 +44,38 @@ export const authApi = api.injectEndpoints({
       ) {
         try {
           const { data } = await queryFulfilled
-
-          const user = data?.data
+          const payload = data?.data
 
           dispatch(
             setUser({
-              user: { user: user?.user, profile: user?.profile || user?.tenant },
-              token: user?.accessToken,
+              user: { user: payload?.user, profile: payload?.user },
+              token: payload?.accessToken,
             })
           )
 
-          // If the user's login returned a clinic, persist as default active clinic
-          const clinicId = user?.clinic?._id || user?.clinic || user?.user?.clinic
-          if (clinicId && typeof window !== "undefined") {
-            const currentStored = localStorage.getItem("daktar_khata_selected_clinic_id")
-            if (!currentStored) {
-              localStorage.setItem("daktar_khata_selected_clinic_id", String(clinicId))
-            }
-          }
-
-          // Prime the getCurrentUser cache with user data so downstream guards and components have data immediately
-          if (user?.user) {
+          if (payload?.user) {
             dispatch(
               userApi.util.upsertQueryData("getCurrentUser", undefined, {
                 data: {
-                  user: user.user,
-                  profile: user.profile || user.tenant,
+                  user: payload.user,
+                  profile: payload.user,
                 },
                 message: "User fetched successfully",
               })
             )
           }
 
-          let role = ""
-
-          if (
-            user?.user?.role === RolesEnum.SUPER_ADMIN ||
-            user?.user?.role === RolesEnum.ADMIN
-          ) {
-            role = "admin"
-          } else if (user?.user?.role) {
-            role = user.user.role.toLowerCase()
-          }
-
-          if (role && navigate) {
-            navigate(`/${role}`, { replace: true })
+          if (navigate) {
+            navigate("/dashboard", { replace: true })
           }
         } catch (error) {
-          // Handle error if needed
-          errorSetter(error, setError)
+          if (setError) {
+            errorSetter(error as any, setError as any)
+          }
         }
       },
     }),
   }),
 })
 
-// Export hooks for usage in functional components
 export const { useSignupMutation, useLoginMutation } = authApi

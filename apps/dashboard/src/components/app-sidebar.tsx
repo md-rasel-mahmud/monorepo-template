@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useSelector } from "react-redux"
 import { useLocation } from "react-router"
+import { useTranslation } from "react-i18next"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
@@ -19,26 +20,9 @@ import {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const location = useLocation()
+  const { t } = useTranslation()
   const authUser = useSelector((state: RootState) => state.auth.user)
   const currentRole = authUser?.user?.role
-  const currentPermissions = authUser?.user?.permissions || []
-
-  const hasRequiredPermissions = React.useCallback(
-    (permissions?: string[]) => {
-      if (!permissions || permissions.length === 0) {
-        return true
-      }
-
-      if (currentRole !== "STAFF") {
-        return true
-      }
-
-      return permissions.every((permission) =>
-        currentPermissions.includes(permission)
-      )
-    },
-    [currentPermissions, currentRole]
-  )
 
   const navMainItems = React.useMemo(() => {
     if (!currentRole) {
@@ -46,39 +30,29 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
 
     return sidebarMenuItems
-      .filter(
-        (item) =>
-          item.roles.includes(currentRole) &&
-          hasRequiredPermissions(item.permissions)
-      )
+      .filter((item) => item.roles.includes(currentRole))
       .map((item) => ({
-        title: item.label,
+        title: t(item.labelKey, item.label),
         url: item.path,
         icon: React.createElement(item.icon, { className: "size-4" }),
         isActive:
           location.pathname === item.path ||
           location.pathname.startsWith(`${item.path}/`),
         items: item.children
-          ?.filter(
-            (child) =>
-              child.roles.includes(currentRole) &&
-              hasRequiredPermissions((child as any).permissions)
-          )
+          ?.filter((child) => child.roles.includes(currentRole))
           .map((child) => ({
-            title: child.label,
+            title: t(child.labelKey, child.label),
             url: child.path,
           })),
       }))
-  }, [currentRole, hasRequiredPermissions, location.pathname])
-
-  console.log('authUser', authUser)
+  }, [currentRole, location.pathname, t])
 
   const sidebarUser = React.useMemo(
     () => ({
-      name: authUser?.profile?.name || "User",
+      name: authUser?.user?.name || authUser?.profile?.name || "User",
       email: authUser?.user?.phone || "",
       role: authUser?.user?.role || "User",
-      avatar: "/avatars/shadcn.jpg",
+      avatar: authUser?.user?.avatar || "",
     }),
     [authUser]
   )

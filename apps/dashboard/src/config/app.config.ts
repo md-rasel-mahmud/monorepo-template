@@ -1,3 +1,3 @@
-export const APP_CONFIG = {
-  appName: "Daktar Khata",
-};
+import rootAppConfig from "../../../../app.config.json"
+
+export const APP_CONFIG = rootAppConfig

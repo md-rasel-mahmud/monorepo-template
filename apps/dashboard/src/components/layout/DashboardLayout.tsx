@@ -6,8 +6,8 @@ import {
   SidebarTrigger,
 } from "@repo/ui/sidebar"
 import { HeaderControls } from "@/components/header-controls"
+import { APP_CONFIG } from "@/config/app.config"
 import { useTranslation } from "react-i18next"
-import { SubscriptionWarningBanner } from "@/components/subscription/SubscriptionWarningBanner"
 
 const DashboardLayout = () => {
   const { t, i18n } = useTranslation()
@@ -29,11 +29,11 @@ const DashboardLayout = () => {
             <div className="flex items-center gap-2">
               <img
                 src="/favicon.ico"
-                alt="Daktar Khata"
+                alt={APP_CONFIG.appName}
                 className="size-6 rounded-md object-contain"
               />
               <span className="hidden sm:inline-block text-sm font-bold tracking-tight text-foreground">
-                Daktar Khata
+                {APP_CONFIG.appName}
               </span>
             </div>
 
@@ -42,8 +42,6 @@ const DashboardLayout = () => {
             <HeaderControls />
           </div>
         </header>
-
-        <SubscriptionWarningBanner />
 
         <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-x-hidden p-4 pt-4">
           <Outlet key={i18n.language} />

@@ -1,0 +1,15 @@
+{
+  "appName": "Monorepo Template",
+  "slug": "monorepo-template",
+  "description": "This is a modern full-stack template built with NestJS, MongoDB, React, and Next.js.",
+  "shortDescription": "Modern full-stack template",
+  "version": "1.0.0",
+  "author": "Monorepo Template Team",
+  "website": "https://example.com",
+  "email": "[EMAIL_ADDRESS]",
+  "ports": {
+    "web": 9000,
+    "dashboard": 8000,
+    "backend": 7000
+  }
+}

@@ -1,239 +1,72 @@
-
 "use client"
 
+import { Layers, ShieldCheck, Store } from "lucide-react"
 import {
-  BarChart3,
-  Zap,
-  Users,
-  ArrowRight,
-  Database,
-  Package,
-  CalendarCheck,
-  Stethoscope,
-  ClipboardList,
-  HeartPulse,
-  ShieldCheck,
-  FileText,
-  CreditCard,
-  Activity,
-} from "lucide-react"
-import { Button } from "@repo/ui/button"
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/card"
 import { Badge } from "@repo/ui/badge"
-import { Image3D } from "@/components/image-3d"
+import { APP_CONFIG } from "@/config/app.config"
 
-const DASHBOARD_URL =
-  process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:7722"
-
-const mainFeatures = [
+const demoFeatures = [
   {
-    icon: Users,
-    title: "Patient Management",
+    icon: Store,
+    title: "Next.js Demo Landing",
     description:
-      "Maintain patient profiles, medical history, contact details, and visit records in one place.",
+      "Clean storefront shell ready for product catalogs, categories, cart, and checkout pages.",
   },
   {
-    icon: CalendarCheck,
-    title: "Appointment Scheduling",
+    icon: Layers,
+    title: "Modular NestJS + Demo CRUD",
     description:
-      "Organize doctor appointments, manage schedules, and reduce waiting times.",
-  },
-  {
-    icon: Stethoscope,
-    title: "Doctor Management",
-    description:
-      "Manage doctor profiles, specialties, availability, and consultation schedules.",
-  },
-  {
-    icon: ClipboardList,
-    title: "Digital Prescriptions",
-    description:
-      "Create, manage, and access patient prescriptions and clinical records efficiently.",
-  },
-]
-
-const secondaryFeatures = [
-  {
-    icon: CreditCard,
-    title: "Billing & Payments",
-    description:
-      "Manage consultation fees, invoices, payments, and patient billing records.",
-  },
-  {
-    icon: Database,
-    title: "Centralized Records",
-    description:
-      "Keep patient information, clinical records, and operational data organized.",
-  },
-  {
-    icon: BarChart3,
-    title: "Reports & Analytics",
-    description:
-      "Monitor appointments, patient visits, revenue, and clinic performance.",
+      "Pre-configured MongoDB, Swagger API docs, JWT auth, and a clean Demo module to copy for new features.",
   },
   {
     icon: ShieldCheck,
-    title: "Secure Data Access",
+    title: "React Admin Dashboard",
     description:
-      "Support role-based access and protect sensitive patient information.",
+      "Vite + React 19 dashboard with Redux Toolkit, RTK Query, Tailwind CSS, shadcn/ui, and EN/BN translations.",
   },
 ]
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="bg-muted/30 py-24 sm:py-32">
+    <section id="features" className="bg-muted/30 py-20 sm:py-28">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mx-auto mb-16 max-w-3xl text-center">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
           <Badge variant="outline" className="mb-4">
-            Clinic Management Features
+            Demo Landing Section
           </Badge>
-
-          <h2 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
-            Everything Your Clinic Needs to Run Smoothly
+          <h2 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            Clean Starter Architecture
           </h2>
-
-          <p className="text-lg text-muted-foreground">
-            Simplify everyday clinic operations with a centralized platform
-            for patient records, appointments, doctors, prescriptions, billing,
-            and performance reports. Spend less time on administrative tasks
-            and more time delivering quality patient care.
+          <p className="text-muted-foreground">
+            All previous domain modules have been cleared so you can start
+            building {APP_CONFIG.appName} cleanly from scratch.
           </p>
         </div>
 
-        {/* First Feature Section */}
-        <div className="mb-24 grid items-center gap-12 lg:grid-cols-2 lg:gap-8 xl:gap-16">
-          <Image3D
-            lightSrc="/feature-1-light.png"
-            darkSrc="/feature-1-dark.png"
-            alt="Clinic management dashboard with patient and appointment information"
-            direction="left"
-          />
-
-          <div className="space-y-6">
-            <div className="space-y-4">
-              <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-                Manage Your Clinic from One Place
-              </h3>
-
-              <p className="text-pretty text-base text-muted-foreground">
-                Bring your essential clinic workflows together in one
-                easy-to-use system. From registering patients to scheduling
-                appointments and managing prescriptions, keep your daily
-                operations organized and accessible.
-              </p>
-            </div>
-
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {mainFeatures.map((feature) => (
-                <li
-                  key={feature.title}
-                  className="group flex items-start gap-3 rounded-lg p-2 transition-colors hover:bg-accent/5"
-                >
-                  <div className="mt-0.5 flex shrink-0 items-center justify-center">
-                    <feature.icon
-                      className="size-5 text-primary"
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div>
-                    <h4 className="font-medium text-foreground">
-                      {feature.title}
-                    </h4>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {feature.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-col gap-4 pt-2 sm:flex-row">
-              <Button size="lg" className="cursor-pointer">
-                <a href={DASHBOARD_URL} className="flex items-center">
-                  Get Started
-                  <ArrowRight className="ms-2 size-4" aria-hidden="true" />
-                </a>
-              </Button>
-            </div>
-          </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {demoFeatures.map((item) => (
+            <Card key={item.title} className="bg-card">
+              <CardHeader>
+                <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <item.icon className="size-5" />
+                </div>
+                <CardTitle>{item.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-sm leading-relaxed">
+                  {item.description}
+                </CardDescription>
+              </CardContent>
+            </Card>
+          ))}
         </div>
-
-        {/* Second Feature Section */}
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8 xl:gap-16">
-          <div className="order-2 space-y-6 lg:order-1">
-            <div className="space-y-4">
-              <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-                Smarter Workflows for Better Clinic Operations
-              </h3>
-
-              <p className="text-pretty text-base text-muted-foreground">
-                Make informed decisions with organized records, transparent
-                billing, and meaningful reports. Give your team a consistent
-                workflow while maintaining appropriate access to sensitive
-                healthcare information.
-              </p>
-            </div>
-
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {secondaryFeatures.map((feature) => (
-                <li
-                  key={feature.title}
-                  className="group flex items-start gap-3 rounded-lg p-2 transition-colors hover:bg-accent/5"
-                >
-                  <div className="mt-0.5 flex shrink-0 items-center justify-center">
-                    <feature.icon
-                      className="size-5 text-primary"
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div>
-                    <h4 className="font-medium text-foreground">
-                      {feature.title}
-                    </h4>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {feature.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-col gap-4 pt-2 sm:flex-row">
-              <Button size="lg" className="cursor-pointer">
-                <a href={`${DASHBOARD_URL}/documentation`} className="flex items-center">
-                  Explore Features
-                  <ArrowRight className="ms-2 size-4" aria-hidden="true" />
-                </a >
-              </Button >
-
-              <Button
-
-                size="lg"
-                variant="outline"
-                className="cursor-pointer"
-              >
-                <a
-                  href="https://github.com/silicondeck/shadcn-dashboard-landing-template"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub Repository
-                </a>
-              </Button>
-            </div >
-          </div >
-
-          <Image3D
-            lightSrc="/feature-2-light.png"
-            darkSrc="/feature-2-dark.png"
-            alt="Clinic analytics dashboard displaying operational performance"
-            direction="right"
-            className="order-1 lg:order-2"
-          />
-        </div >
-      </div >
-    </section >
+      </div>
+    </section>
   )
 }

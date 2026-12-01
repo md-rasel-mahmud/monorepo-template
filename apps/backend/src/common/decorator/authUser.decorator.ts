@@ -6,9 +6,11 @@ export const AuthUser = createParamDecorator(
     const req = ctx.switchToHttp().getRequest();
     return {
       _id: req.user._id,
-      admin: req.user.admin,
       role: req.user.role,
-      merchant: req.user.merchant,
+      name: req.user.name,
+      phone: req.user.phone,
+      email: req.user.email,
+      permissions: req.user.permissions,
     };
-  }
+  },
 );

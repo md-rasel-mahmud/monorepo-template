@@ -1,29 +1,23 @@
 import type { Metadata } from "next"
 import { ThemeProvider } from "@/components/theme-provider"
+import { APP_CONFIG } from "@/config/app.config"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Daktar Khata - Clinic Management Software for Modern Practices",
-  description:
-    "Daktar Khata is the all-in-one clinic management platform for doctors, clinics, and hospitals. Manage patients, appointments, prescriptions, and billing in one place.",
+  title: `${APP_CONFIG.appName} - ${APP_CONFIG.shortDescription}`,
+  description: APP_CONFIG.description,
   keywords: [
-    "clinic management",
-    "doctor software",
-    "patient records",
-    "appointment scheduling",
-    "practice management",
+    APP_CONFIG.appName,
+    APP_CONFIG.slug,
+    "ecommerce",
+    "online store",
+    "starter template",
     "bangladesh",
   ],
   openGraph: {
-    title: "Daktar Khata - Clinic Management Software for Modern Practices",
-    description:
-      "Manage patients, appointments, prescriptions, and billing in one place.",
+    title: `${APP_CONFIG.appName} - ${APP_CONFIG.shortDescription}`,
+    description: APP_CONFIG.description,
     type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Daktar Khata - Clinic Management Software",
-    description: "Manage patients, appointments, prescriptions, and billing in one place.",
   },
 }
 

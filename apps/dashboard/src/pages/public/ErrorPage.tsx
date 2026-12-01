@@ -6,7 +6,6 @@ import {
   useRouteError,
 } from "react-router"
 import { Button } from "@repo/ui/button"
-import { RolesEnum } from "@/enums/role.enum"
 import { useSelector } from "react-redux"
 import type { RootState } from "@/lib/store/store"
 import { ChartArea, HomeIcon } from "lucide-react"
@@ -31,18 +30,10 @@ const ErrorPage: React.FC = () => {
   }
 
   const navigateToDashboard = () => {
-    if (currentUser) {
-      if (currentUser?.user.role === RolesEnum.SUPER_ADMIN) {
-        navigate("/admin")
-      } else if (currentUser?.user.role === RolesEnum.DOCTOR) {
-        navigate("/doctor")
-      } else if (currentUser?.user.role === RolesEnum.MERCHANT) {
-        navigate("/merchant")
-      } else if (currentUser?.user.role === RolesEnum.PATIENT) {
-        navigate("/patient")
-      } else if (currentUser?.user.role === RolesEnum.STAFF) {
-        navigate("/staff")
-      }
+    if (currentUser?.user) {
+      navigate("/dashboard")
+    } else {
+      navigate("/auth/login")
     }
   }
 

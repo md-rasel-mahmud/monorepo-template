@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { Suspense, lazy } from "react"
+import { APP_CONFIG } from "@/config/app.config"
 import { privateRoutes } from "@/routes/private.routes"
 import { createBrowserRouter } from "react-router"
 
@@ -9,8 +10,6 @@ const ErrorPage = lazy(() => import("@/pages/public/ErrorPage"))
 const Unauthorized = lazy(() => import("@/pages/public/Unauthorized"))
 const Login = lazy(() => import("@/pages/public/auth/Login"))
 const SignUp = lazy(() => import("@/pages/public/auth/SignUp"))
-const QueueTVDisplay = lazy(() => import("@/pages/public/QueueTVDisplay"))
-const PublicReportDownload = lazy(() => import("@/pages/public/PublicReportDownload"))
 const DashboardLayout = lazy(
   () => import("@/components/layout/DashboardLayout")
 )
@@ -23,7 +22,7 @@ const withSuspense = (element: React.ReactNode) => (
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <p className="text-sm font-medium text-muted-foreground animate-pulse">
-            Loading Daktar Khata...
+            Loading {APP_CONFIG.appName}...
           </p>
         </div>
       </div>
@@ -50,26 +49,13 @@ export const router = createBrowserRouter([
     errorElement: withSuspense(<ErrorPage />),
   },
   {
-    path: "/display/queue",
-    element: withSuspense(<QueueTVDisplay />),
-    errorElement: withSuspense(<ErrorPage />),
-  },
-  {
-    path: "/reports/download",
-    element: withSuspense(<PublicReportDownload />),
-    errorElement: withSuspense(<ErrorPage />),
-  },
-  {
     path: "",
     element: withSuspense(<DashboardLayout />),
     errorElement: withSuspense(<ErrorPage />),
     children: privateRoutes.map((route) => ({
       ...route,
       element: withSuspense(
-        <ProtectedLayout
-          allowedRoles={route.allowRoutes}
-          requiredPermissions={route.requiredPermissions}
-        >
+        <ProtectedLayout allowedRoles={route.allowRoutes}>
           {route.element}
         </ProtectedLayout>
       ),

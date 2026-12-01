@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
 
 import { Gender } from "@/enums/gender.enums"
 import {
@@ -44,7 +45,11 @@ import { useUpdateCurrentUserMutation } from "@/lib/store/api/services/user.serv
 const profileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   phone: z.string().min(1, "Phone is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .optional()
+    .or(z.literal("")),
   email: z.string().email("Invalid email").optional().or(z.literal("")),
   gender: z.nativeEnum(Gender, { message: "Gender is required" }),
   address: z.string().optional().or(z.literal("")),
@@ -54,13 +59,13 @@ type ProfileFormData = z.infer<typeof profileSchema>
 
 const ProfilePage = () => {
   const { t } = useTranslation()
-  const user = useSelector((state: RootState) => state.auth.user)
+  const authUser = useSelector((state: RootState) => state.auth.user)
   const [isEditing, setIsEditing] = useState(false)
   const [updateCurrentUser, { isLoading: isSaving }] =
     useUpdateCurrentUserMutation()
 
-  const profile = user?.profile
-  const userData = user?.user
+  const userData = authUser?.user
+  const profile = authUser?.profile || userData
 
   const getInitials = (name: string) => {
     return (
@@ -90,13 +95,13 @@ const ProfilePage = () => {
       await updateCurrentUser({
         body: {
           name: data.name,
-          phone: data.phone,
-          password: data.password,
+          password: data.password || undefined,
           email: data.email || undefined,
           gender: data.gender,
           address: data.address || undefined,
         },
       }).unwrap()
+      toast.success(t("profile_updated"))
       setIsEditing(false)
       form.setValue("password", "")
     } catch {
@@ -109,7 +114,7 @@ const ProfilePage = () => {
     setIsEditing(false)
   }
 
-  const roleLabel = t(String(userData?.role).toLowerCase(), {
+  const roleLabel = t(String(userData?.role || "user").toLowerCase(), {
     defaultValue: userData?.role,
   })
 
@@ -244,7 +249,9 @@ const ProfilePage = () => {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{t("password")}</FormLabel>
+                          <FormLabel>
+                            {t("password")} ({t("optional")})
+                          </FormLabel>
                           <FormControl>
                             <Input {...field} type="password" />
                           </FormControl>

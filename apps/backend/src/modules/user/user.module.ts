@@ -1,15 +1,11 @@
-import { forwardRef, Module } from "@nestjs/common";
-import { UserService } from "./user.service";
-import { UserController } from "./user.controller";
+import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
-import { collectionsName } from "../../constant";
-import { UserSchema } from "./schema/user.schema";
-import { AuthModule } from "../auth/auth.module";
-import { PatientModule } from "../patient/patient.module";
 import { JwtModule } from "@nestjs/jwt";
+import { collectionsName } from "../../constant";
 import { appConfig } from "../../config";
-import { MerchantModule } from "../merchant/merchant.module";
-import { DoctorModule } from "../doctor/doctor.module";
+import { UserSchema } from "./schema/user.schema";
+import { UserController } from "./user.controller";
+import { UserService } from "./user.service";
 
 @Module({
   imports: [
@@ -27,10 +23,6 @@ import { DoctorModule } from "../doctor/doctor.module";
         };
       },
     }),
-    PatientModule,
-    MerchantModule,
-    DoctorModule,
-    forwardRef(() => AuthModule),
   ],
   controllers: [UserController],
   providers: [UserService],

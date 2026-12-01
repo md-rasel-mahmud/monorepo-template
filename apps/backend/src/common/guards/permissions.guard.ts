@@ -18,11 +18,7 @@ export class PermissionsGuard implements CanActivate {
     const user = req.user;
     if (!user) return false;
 
-    if (
-      [RolesEnum.MERCHANT, RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN].includes(
-        user.role,
-      )
-    ) {
+    if ([RolesEnum.ADMIN, RolesEnum.SUPER_ADMIN].includes(user.role)) {
       return true;
     }
 

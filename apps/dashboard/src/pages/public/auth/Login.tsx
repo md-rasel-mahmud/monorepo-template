@@ -19,9 +19,7 @@ import {
 } from "@/components/common/form/FormInput"
 import { APP_CONFIG } from "@/config/app.config"
 import { useLoginMutation } from "@/lib/store/api/services/auth.service"
-
 import { useSelector, useDispatch } from "react-redux"
-import { RolesEnum } from "@/enums/role.enum"
 import { type RootState } from "@/lib/store/store"
 import { resetUser } from "@/lib/store/slices/auth.slice"
 
@@ -75,33 +73,17 @@ const Login: React.FC = () => {
   ]
 
   const formSubmit = (data: FieldValues) => {
-    const postBody = { ...data }
-    delete postBody.confirmPassword
-
-    loginMutation({ postBody, setError, navigate })
+    loginMutation({ postBody: data, setError, navigate })
   }
 
   useEffect(() => {
-    // If no token exists, ensure any residual user state is cleared to avoid ghost redirect loops
     if (!token && currentUser) {
       dispatch(resetUser())
       return
     }
 
-    // Only redirect if a valid session exists with both token and role
     if (token && currentUser?.user?.role) {
-      const role = currentUser.user.role
-      if (role === RolesEnum.SUPER_ADMIN || role === RolesEnum.ADMIN) {
-        navigate("/admin", { replace: true })
-      } else if (role === RolesEnum.DOCTOR) {
-        navigate("/doctor", { replace: true })
-      } else if (role === RolesEnum.MERCHANT) {
-        navigate("/merchant", { replace: true })
-      } else if (role === RolesEnum.PATIENT) {
-        navigate("/patient", { replace: true })
-      } else if (role === RolesEnum.STAFF) {
-        navigate("/staff", { replace: true })
-      }
+      navigate("/dashboard", { replace: true })
     }
   }, [currentUser, token, navigate, dispatch])
 
@@ -109,20 +91,18 @@ const Login: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-2 text-center">
-          <h1 className="text-clinic-dark text-3xl font-bold">
+          <h1 className="text-3xl font-bold text-primary">
             {APP_CONFIG.appName}
           </h1>
           <p className="text-muted-foreground">
-            {t("login to access your dashboard and manage your health records")}
+            {t("login_subtitle")}
           </p>
         </div>
 
-        <Card className="border-clinic-light shadow-md">
+        <Card className="shadow-md">
           <CardHeader>
             <CardTitle>{t("login to your account")}</CardTitle>
-            <CardDescription>
-              {t("create an account to get started")}
-            </CardDescription>
+            <CardDescription>{t("enter_credentials")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -130,7 +110,6 @@ const Login: React.FC = () => {
               className="grid grid-cols-1 gap-2"
             >
               <FormInput
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 control={control as unknown as any}
                 formData={formData}
               />
@@ -151,7 +130,7 @@ const Login: React.FC = () => {
                 {t("don't have an account?")}{" "}
                 <Link
                   to="/auth/signup"
-                  className="text-clinic-primary hover:underline"
+                  className="text-primary hover:underline"
                 >
                   {t("signup now")}
                 </Link>

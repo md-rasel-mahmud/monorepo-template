@@ -1,36 +1,41 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Document, Types } from "mongoose";
-import { RolesEnum } from "../../../constant";
+import { Document } from "mongoose";
 import * as bcrypt from "bcrypt";
-
-import { Status, collectionsName } from "../../../constant";
+import { Gender, RolesEnum, Status } from "../../../constant";
 
 @Schema({ versionKey: false, timestamps: true })
 export class User extends Document {
-  @Prop({ type: String, required: false })
+  @Prop({ type: String, required: false, trim: true })
   name?: string;
 
-  @Prop({ type: String, required: true })
+  @Prop({ type: String, required: true, unique: true, trim: true })
   phone: string;
 
   @Prop({ type: String, required: true })
   password: string;
 
-  @Prop({ type: String, required: false, sparse: true })
+  @Prop({ type: String, required: false, sparse: true, trim: true })
   email?: string;
 
   @Prop({
     type: String,
     enum: Object.values(RolesEnum),
-    default: RolesEnum.PATIENT,
+    default: RolesEnum.USER,
   })
   role: RolesEnum;
 
-  @Prop({ type: Types.ObjectId, ref: collectionsName.merchant, required: false })
-  merchant?: Types.ObjectId;
+  @Prop({
+    type: String,
+    enum: Object.values(Gender),
+    required: false,
+  })
+  gender?: Gender;
 
-  @Prop({ type: Types.ObjectId, ref: collectionsName.clinic, required: false })
-  clinic?: Types.ObjectId;
+  @Prop({ type: String, required: false, trim: true })
+  address?: string;
+
+  @Prop({ type: String, required: false })
+  avatar?: string;
 
   @Prop({
     type: String,
@@ -44,8 +49,6 @@ export class User extends Document {
 }
 
 const UserSchema = SchemaFactory.createForClass(User);
-UserSchema.index({ phone: 1, merchant: 1 });
-UserSchema.index({ email: 1, merchant: 1 }, { sparse: true });
 UserSchema.index({ role: 1 });
 
 UserSchema.pre<User>("save", async function (next) {
@@ -53,8 +56,7 @@ UserSchema.pre<User>("save", async function (next) {
     return next();
   }
   const saltRounds = 10;
-  const hashedPassword = await bcrypt.hash(this.password, saltRounds);
-  this.password = hashedPassword;
+  this.password = await bcrypt.hash(this.password, saltRounds);
   next();
 });
 

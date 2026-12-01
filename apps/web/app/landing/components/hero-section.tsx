@@ -1,127 +1,63 @@
 "use client"
 
-import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowRight, Play, Star } from 'lucide-react'
+import Link from "next/link"
+import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react"
 import { Button } from "@repo/ui/button"
 import { Badge } from "@repo/ui/badge"
-import { DotPattern } from '@/components/dot-pattern'
-import { useEffect, useState } from 'react'
-import { API_BASE_URL } from '@/lib/api'
+import { DotPattern } from "@/components/dot-pattern"
+import { APP_CONFIG } from "@/config/app.config"
+
+const DASHBOARD_URL =
+  process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:7722"
 
 export function HeroSection() {
-  const [badgeText, setBadgeText] = useState('Tailored for the Modern Patient')
-  const [heroTitle, setHeroTitle] = useState('Run Your Clinic with One Simple Khata')
-  const [heroSubtitle, setHeroSubtitle] = useState(
-    'Daktar Khata is the clinic management platform for doctors, clinics, and hospitals. Keep patient records, appointments, prescriptions, and earnings in one place — beautifully simple, multi-tenant by design.'
-  )
-
-  useEffect(() => {
-    async function fetchHero() {
-      try {
-        const res = await fetch(`${API_BASE_URL}/landing-content`, { cache: 'no-store' })
-        if (res.ok) {
-          const json = await res.json()
-          const data = json?.data || json
-          if (data?.heroBadge) setBadgeText(data.heroBadge)
-          if (data?.heroTitle) setHeroTitle(data.heroTitle)
-          if (data?.heroSubtitle) setHeroSubtitle(data.heroSubtitle)
-        }
-      } catch (err) {
-        // Fallback
-      }
-    }
-    fetchHero()
-  }, [])
-
   return (
-    <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-background to-background/80 pt-16 sm:pt-20 pb-16">
-      {/* Background Pattern */}
+    <section
+      id="hero"
+      className="relative overflow-hidden bg-gradient-to-b from-background to-background/80 pt-20 pb-24"
+    >
       <div className="absolute inset-0">
-        {/* Dot pattern overlay using reusable component */}
         <DotPattern className="opacity-100" size="md" fadeStyle="ellipse" />
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="mx-auto max-w-4xl text-center">
-          {/* Announcement Badge */}
-          <div className="mb-8 flex justify-center">
-            <Badge variant="outline" className="px-4 py-2 border-foreground">
-              <Star className="w-3 h-3 mr-2 fill-current" />
-              {badgeText}
-              <ArrowRight className="w-3 h-3 ml-2" />
+      <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="mb-6 flex justify-center">
+            <Badge variant="outline" className="px-4 py-1.5 border-foreground/30">
+              <Sparkles className="mr-2 h-3.5 w-3.5" />
+              {APP_CONFIG.shortDescription}
             </Badge>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-            {heroTitle}
+          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl">
+            Welcome to {APP_CONFIG.appName}
           </h1>
 
-          {/* Subheading */}
           <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-            {heroSubtitle}
+            {APP_CONFIG.description}
           </p>
 
-          {/* CTA Buttons */}
           <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-            <Link href={process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:7722"} target="_blank" rel="noopener noreferrer">
+            <Link
+              href={DASHBOARD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Button size="lg" className="text-base cursor-pointer">
-                Get Started Free
+                Open Dashboard
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <Link href="#features">
-              <Button variant="outline" size="lg" className="text-base cursor-pointer">
-                <Play className="mr-2 h-4 w-4" />
-                See How It Works
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-base cursor-pointer"
+              >
+                <ShoppingBag className="mr-2 h-4 w-4" />
+                Explore Template
               </Button>
             </Link>
-          </div>
-        </div>
-
-        {/* Hero Image/Visual */}
-        <div className="mx-auto mt-20 max-w-6xl">
-          <div className="relative group">
-            {/* Top background glow effect - positioned above the image */}
-            <div className="absolute top-2 lg:-top-8 left-1/2 transform -translate-x-1/2 w-[90%] mx-auto h-24 lg:h-80 bg-primary/50 rounded-full blur-3xl"></div>
-
-            <div className="relative rounded-xl border bg-card shadow-2xl">
-              {/* Light mode dashboard image */}
-              <Image
-                src="/dashboard-light.png"
-                alt="Daktar Khata Dashboard Preview - Light Mode"
-                width={1200}
-                height={800}
-                className="w-full rounded-xl object-cover block dark:hidden"
-                priority
-              />
-
-              {/* Dark mode dashboard image */}
-              <Image
-                src="/dashboard-dark.png"
-                alt="Daktar Khata Dashboard Preview - Dark Mode"
-                width={1200}
-                height={800}
-                className="w-full rounded-xl object-cover hidden dark:block"
-                priority
-              />
-
-              {/* Bottom fade effect - gradient overlay that fades the image to background */}
-              <div className="absolute bottom-0 left-0 w-full h-32 md:h-40 lg:h-48 bg-gradient-to-b from-background/0 via-background/70 to-background rounded-b-xl"></div>
-
-              {/* Overlay play button for demo */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <a href="#features" aria-label="Explore Daktar Khata features">
-                  <Button
-                    size="lg"
-                    className="rounded-full h-16 w-16 p-0 cursor-pointer hover:scale-105 transition-transform"
-                  >
-                    <Play className="h-6 w-6 fill-current" />
-                  </Button>
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       </div>
