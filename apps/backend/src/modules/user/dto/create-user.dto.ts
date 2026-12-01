@@ -1,20 +1,20 @@
 import {
-  IsBoolean,
   IsEmail,
   IsEnum,
-  IsMobilePhone,
   IsNotEmpty,
   IsOptional,
   IsString,
+  MinLength,
 } from "class-validator";
 import { Gender, RolesEnum, Status } from "../../../constant";
 
 export class CreateUserDto {
-  @IsMobilePhone()
+  @IsString()
   @IsNotEmpty()
   phone: string;
 
   @IsString()
+  @MinLength(6)
   @IsNotEmpty()
   password: string;
 
@@ -45,8 +45,4 @@ export class CreateUserDto {
   @IsEnum(Status)
   @IsOptional()
   status?: Status;
-
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
 }

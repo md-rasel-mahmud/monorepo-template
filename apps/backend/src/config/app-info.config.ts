@@ -29,13 +29,13 @@ export interface RootAppInfo {
 }
 
 const DEFAULT_APP_INFO: RootAppInfo = {
-  appName: "Monorepo Template",
-  slug: "monorepo-template",
+  appName: "App",
+  slug: "app",
   description:
-    "This is a modern full-stack template built with NestJS, MongoDB, React, and Next.js.",
-  shortDescription: "Modern full-stack template",
+    "Full-stack application built with NestJS, MongoDB, React, and Next.js.",
+  shortDescription: "Modern full-stack application",
   version: "1.0.0",
-  author: "Monorepo Template Team",
+  author: "App Team",
   website: "https://example.com",
   email: "[EMAIL_ADDRESS]",
   ports: {

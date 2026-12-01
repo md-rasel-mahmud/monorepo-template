@@ -91,11 +91,18 @@ const Login: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-2 text-center">
+          <div className="flex justify-center">
+            <img
+              src="/logo.svg"
+              alt={APP_CONFIG.appName}
+              className="size-12 rounded-xl object-contain"
+            />
+          </div>
           <h1 className="text-3xl font-bold text-primary">
             {APP_CONFIG.appName}
           </h1>
           <p className="text-muted-foreground">
-            {t("login_subtitle")}
+            {t("login_subtitle", { appName: APP_CONFIG.appName })}
           </p>
         </div>
 

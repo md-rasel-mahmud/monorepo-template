@@ -6,7 +6,16 @@ import appConfig from "../../app.config.json"
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "inject-app-title",
+      transformIndexHtml(html) {
+        return html.replace(/%APP_NAME%/g, appConfig.appName)
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

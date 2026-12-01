@@ -6,5 +6,6 @@ allowBuilds:
   '@nestjs/core': true
   '@parcel/watcher': true
   bcrypt: true
+  core-js: set this to true or false
   esbuild: true
   unrs-resolver: true

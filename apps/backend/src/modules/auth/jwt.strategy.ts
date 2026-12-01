@@ -4,6 +4,7 @@ import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { UserService } from "../user/user.service";
 import { IAuthUser } from "../../common";
 import { appConfig } from "../../config";
+import { Status } from "../../constant";
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -21,6 +22,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (!user) {
       throw new UnauthorizedException();
+    }
+
+    if (user.status === Status.BANNED) {
+      throw new UnauthorizedException("Your account has been banned.");
+    }
+
+    if (user.status === Status.INACTIVE) {
+      throw new UnauthorizedException("Your account is currently inactive.");
     }
 
     return {

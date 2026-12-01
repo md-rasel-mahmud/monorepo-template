@@ -2,7 +2,6 @@
 
 import React from "react"
 import { useSelector } from "react-redux"
-import { Store } from "lucide-react"
 
 import {
   SidebarMenu,
@@ -26,7 +25,13 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
 
   const brandName = teams?.[0]?.name || APP_CONFIG.appName
   const subtitle = teams?.[0]?.plan || currentRole || "Starter"
-  const logo = teams?.[0]?.logo || <Store className="size-4 text-primary" />
+  const logo = teams?.[0]?.logo || (
+    <img
+      src="/logo.svg"
+      alt={brandName}
+      className="size-8 rounded-lg object-contain"
+    />
+  )
 
   return (
     <SidebarMenu>

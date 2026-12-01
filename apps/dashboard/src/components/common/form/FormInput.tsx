@@ -361,8 +361,12 @@ export const FormInput = ({ formData, control }: FormInputProps) => {
               {...input}
               errorMessage={fieldState?.error?.message}
             >
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger>
+              <Select
+                onValueChange={field.onChange}
+                value={field.value}
+                disabled={input.disabled}
+              >
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder={`Select ${input.label}`} />
                 </SelectTrigger>
                 <SelectContent>

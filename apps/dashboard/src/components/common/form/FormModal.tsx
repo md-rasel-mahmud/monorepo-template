@@ -12,35 +12,35 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/dialog"
-import { Skeleton } from "@repo/ui/skeleton"
 import { Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
-import { type FC } from "react"
 import {
   type Control,
   type FieldValues,
   type SubmitHandler,
+  type UseFormHandleSubmit,
 } from "react-hook-form"
 
-type FormModalProps = {
-  control: Control<FieldValues>
+type FormModalProps<TFieldValues extends FieldValues = FieldValues> = {
+  control: Control<TFieldValues>
   formData: FormInputConfig[]
   inputSize?: "sm" | "md" | "lg"
   isAddDialogOpen: boolean
   setIsAddDialogOpen: (open: boolean) => void
-  formSubmitHandler: SubmitHandler<FieldValues>
-  handleSubmit: (
-    onValid: SubmitHandler<FieldValues>
-  ) => (e?: React.BaseSyntheticEvent) => void
+  formSubmitHandler: SubmitHandler<TFieldValues>
+  handleSubmit: UseFormHandleSubmit<TFieldValues>
   submitText?: string
   title: string
+  description?: string
   isLoading?: boolean
   dialogContentClassName?: string
   inputParentClassName?: string
 }
 
-const FormModal: FC<FormModalProps> = ({
+function FormModal<TFieldValues extends FieldValues = FieldValues>({
   title = "",
+  description,
   control,
   formData,
   inputSize = "sm",
@@ -48,16 +48,18 @@ const FormModal: FC<FormModalProps> = ({
   setIsAddDialogOpen,
   handleSubmit,
   formSubmitHandler,
-  submitText = "Submit",
+  submitText,
   isLoading = false,
   dialogContentClassName = "",
   inputParentClassName = "",
-}) => {
+}: FormModalProps<TFieldValues>) {
+  const { t } = useTranslation()
+
   return (
     <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
       <DialogContent
         className={cn(
-          "max-h-[90vh] overflow-x-hidden sm:max-w-5xl",
+          "max-h-[90vh] overflow-x-hidden sm:max-w-2xl",
           dialogContentClassName
         )}
       >
@@ -68,24 +70,23 @@ const FormModal: FC<FormModalProps> = ({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
 
-            <DialogDescription className="text-xs">
-              Required fields are marked with an asterisk (
-              <span className="text-destructive"> * </span>).
-            </DialogDescription>
+            {description && (
+              <DialogDescription className="text-xs">
+                {description}
+              </DialogDescription>
+            )}
           </DialogHeader>
 
           <div
             className={cn(
-              "my-6 grid min-h-0 grid-cols-1 gap-4 overflow-x-hidden overflow-y-auto pr-1 lg:grid-cols-2",
+              "my-6 grid min-h-0 grid-cols-1 gap-4 overflow-x-hidden overflow-y-auto pr-1 sm:grid-cols-2",
               inputParentClassName
             )}
           >
             <FormInput
-              {...{
-                control,
-                formData,
-                size: inputSize,
-              }}
+              control={control}
+              formData={formData}
+              size={inputSize}
             />
           </div>
 
@@ -96,21 +97,17 @@ const FormModal: FC<FormModalProps> = ({
               disabled={isLoading}
               onClick={() => setIsAddDialogOpen(false)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
 
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="bg-green-600 hover:bg-green-700"
-            >
+            <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <span className="flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
+                  {t("saving")}
                 </span>
               ) : (
-                submitText
+                submitText || t("save")
               )}
             </Button>
           </DialogFooter>

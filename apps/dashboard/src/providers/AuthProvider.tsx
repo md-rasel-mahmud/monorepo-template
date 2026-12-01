@@ -23,14 +23,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (isSuccess && data?.data) {
       const user = data.data.user || (data.data.role ? data.data : undefined)
-      const profile = data.data.user ? data.data : data.data
 
       if (user) {
         dispatch(
           setUser({
             user: {
               user,
-              profile,
+              profile: user,
             },
           })
         )

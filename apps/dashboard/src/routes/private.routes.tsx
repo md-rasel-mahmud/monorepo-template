@@ -3,8 +3,11 @@ import React, { Suspense, lazy } from "react"
 import { RolesEnum } from "@/enums/role.enum"
 
 const Dashboard = lazy(() => import("@/pages/private/Dashboard"))
+const AdminsPage = lazy(() => import("@/pages/private/AdminsPage"))
+const UsersPage = lazy(() => import("@/pages/private/UsersPage"))
 const DemoPage = lazy(() => import("@/pages/private/DemoPage"))
 const Profile = lazy(() => import("@/pages/private/Profile"))
+const ChangePassword = lazy(() => import("@/pages/private/ChangePassword"))
 
 const withSuspense = (element: React.ReactNode) => (
   <Suspense
@@ -37,6 +40,16 @@ export const privateRoutes = [
     allowRoutes: ALL_AUTHENTICATED_ROLES,
   },
   {
+    path: "/admins",
+    element: withSuspense(<AdminsPage />),
+    allowRoutes: [RolesEnum.SUPER_ADMIN],
+  },
+  {
+    path: "/users",
+    element: withSuspense(<UsersPage />),
+    allowRoutes: [RolesEnum.SUPER_ADMIN, RolesEnum.ADMIN],
+  },
+  {
     path: "/demo",
     element: withSuspense(<DemoPage />),
     allowRoutes: ALL_AUTHENTICATED_ROLES,
@@ -44,6 +57,11 @@ export const privateRoutes = [
   {
     path: "/profile",
     element: withSuspense(<Profile />),
+    allowRoutes: ALL_AUTHENTICATED_ROLES,
+  },
+  {
+    path: "/change-password",
+    element: withSuspense(<ChangePassword />),
     allowRoutes: ALL_AUTHENTICATED_ROLES,
   },
 ]

@@ -2,7 +2,14 @@ import React from "react"
 import { useTranslation } from "react-i18next"
 import { useSelector } from "react-redux"
 import { Link } from "react-router"
-import { ArrowRight, Layers, Package, ShieldCheck, Users } from "lucide-react"
+import {
+  ArrowRight,
+  Layers,
+  Package,
+  Shield,
+  ShieldCheck,
+  Users,
+} from "lucide-react"
 import {
   Card,
   CardContent,
@@ -14,6 +21,7 @@ import { Button } from "@repo/ui/button"
 import StatsCard from "@/components/dashboard/StatsCard"
 import { DashboardGreeting } from "@/components/common/DashboardGreeting"
 import { APP_CONFIG } from "@/config/app.config"
+import { RolesEnum } from "@/enums/role.enum"
 import { useGetDemoItemsQuery } from "@/lib/store/api/services/demo.service"
 import type { RootState } from "@/lib/store/store"
 
@@ -21,11 +29,15 @@ const Dashboard: React.FC = () => {
   const { t } = useTranslation()
   const authUser = useSelector((state: RootState) => state.auth.user)
   const profile = authUser?.profile || authUser?.user
+  const role = authUser?.user?.role
   const { data: demoItems = [] } = useGetDemoItemsQuery()
 
   const activeDemoCount = demoItems.filter(
     (item) => item.status === "ACTIVE"
   ).length
+
+  const isSuperAdmin = role === RolesEnum.SUPER_ADMIN
+  const canManageUsers = role === RolesEnum.SUPER_ADMIN || role === RolesEnum.ADMIN
 
   return (
     <div className="fadeIn space-y-6">
@@ -46,7 +58,7 @@ const Dashboard: React.FC = () => {
         />
         <StatsCard
           title={t("account_role")}
-          value={authUser?.user?.role || "USER"}
+          value={role || "USER"}
           icon={ShieldCheck}
           description={t("current_session_role")}
         />
@@ -66,10 +78,26 @@ const Dashboard: React.FC = () => {
           <CardDescription>{APP_CONFIG.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
+          {isSuperAdmin && (
+            <Link to="/admins">
+              <Button>
+                <Shield className="size-4" />
+                {t("admin_management")}
+              </Button>
+            </Link>
+          )}
+          {canManageUsers && (
+            <Link to="/users">
+              <Button variant={isSuperAdmin ? "outline" : "default"}>
+                <Users className="size-4" />
+                {t("user_management")}
+              </Button>
+            </Link>
+          )}
           <Link to="/demo">
-            <Button>
+            <Button variant="outline">
               {t("open_demo_module")}
-              <ArrowRight className="ml-2 size-4" />
+              <ArrowRight className="size-4" />
             </Button>
           </Link>
           <Link to="/profile">

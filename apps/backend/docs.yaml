@@ -26,7 +26,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateUserDto'
+              $ref: '#/components/schemas/UpdateProfileDto'
             example: &ref_1 {}
             examples:
               default:
@@ -48,22 +48,83 @@ paths:
               body: JSON.stringify({})
             }).then(r => r.json()).then(console.log)
       x-code-samples: *ref_4
-  /api/v1/users/admins:
-    get:
-      operationId: UserController_getPlatformAdmins
+  /api/v1/users/profile/password:
+    patch:
+      operationId: UserController_changeCurrentUserPassword
       parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordDto'
+            example: &ref_5 {}
+            examples:
+              default:
+                value: *ref_5
       responses:
         '200':
           description: ''
       tags: *ref_2
       security: *ref_3
-      x-codeSamples: &ref_5
+      x-codeSamples: &ref_6
+        - lang: fetch
+          source: |-
+            fetch("http://localhost:9003/api/v1/users/profile/password", {
+              method: "PATCH",
+              headers: {
+                'Authorization': 'Bearer <token>',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
+            }).then(r => r.json()).then(console.log)
+      x-code-samples: *ref_6
+  /api/v1/users/admins:
+    get:
+      operationId: UserController_getPlatformAdmins
+      parameters:
+        - name: search
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: status
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: page
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: limit
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: sortBy
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: sortOrder
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_7
         - lang: fetch
           source: >-
             fetch("http://localhost:9003/api/v1/users/admins", { method: "GET",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
-      x-code-samples: *ref_5
+      x-code-samples: *ref_7
     post:
       operationId: UserController_createPlatformAdmin
       parameters: []
@@ -73,16 +134,16 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateUserDto'
-            example: &ref_6 {}
+            example: &ref_8 {}
             examples:
               default:
-                value: *ref_6
+                value: *ref_8
       responses:
         '201':
           description: ''
       tags: *ref_2
       security: *ref_3
-      x-codeSamples: &ref_7
+      x-codeSamples: &ref_9
         - lang: fetch
           source: |-
             fetch("http://localhost:9003/api/v1/users/admins", {
@@ -93,10 +154,45 @@ paths:
               },
               body: JSON.stringify({})
             }).then(r => r.json()).then(console.log)
-      x-code-samples: *ref_7
-  /api/v1/users/admins/{id}/status:
+      x-code-samples: *ref_9
+  /api/v1/users/admins/{id}:
     patch:
-      operationId: UserController_updateAdminStatus
+      operationId: UserController_updatePlatformAdmin
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserDto'
+            example: &ref_10 {}
+            examples:
+              default:
+                value: *ref_10
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_11
+        - lang: fetch
+          source: |-
+            fetch("http://localhost:9003/api/v1/users/admins/{id}", {
+              method: "PATCH",
+              headers: {
+                'Authorization': 'Bearer <token>',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
+            }).then(r => r.json()).then(console.log)
+      x-code-samples: *ref_11
+    delete:
+      operationId: UserController_deletePlatformAdmin
       parameters:
         - name: id
           required: true
@@ -108,13 +204,217 @@ paths:
           description: ''
       tags: *ref_2
       security: *ref_3
-      x-codeSamples: &ref_8
+      x-codeSamples: &ref_12
         - lang: fetch
           source: >-
+            fetch("http://localhost:9003/api/v1/users/admins/{id}", { method:
+            "DELETE", headers: { 'Authorization': 'Bearer <token>' } }).then(r
+            => r.json()).then(console.log)
+      x-code-samples: *ref_12
+  /api/v1/users/admins/{id}/status:
+    patch:
+      operationId: UserController_updateAdminStatus
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserStatusDto'
+            example: &ref_13 {}
+            examples:
+              default:
+                value: *ref_13
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_14
+        - lang: fetch
+          source: |-
             fetch("http://localhost:9003/api/v1/users/admins/{id}/status", {
-            method: "PATCH", headers: { 'Authorization': 'Bearer <token>' }
+              method: "PATCH",
+              headers: {
+                'Authorization': 'Bearer <token>',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
             }).then(r => r.json()).then(console.log)
-      x-code-samples: *ref_8
+      x-code-samples: *ref_14
+  /api/v1/users:
+    get:
+      operationId: UserController_getUsers
+      parameters:
+        - name: search
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: status
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: page
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: limit
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: sortBy
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: sortOrder
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_15
+        - lang: fetch
+          source: >-
+            fetch("http://localhost:9003/api/v1/users", { method: "GET",
+            headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
+            r.json()).then(console.log)
+      x-code-samples: *ref_15
+    post:
+      operationId: UserController_createUser
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserDto'
+            example: *ref_8
+            examples:
+              default:
+                value: *ref_8
+      responses:
+        '201':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_16
+        - lang: fetch
+          source: |-
+            fetch("http://localhost:9003/api/v1/users", {
+              method: "POST",
+              headers: {
+                'Authorization': 'Bearer <token>',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
+            }).then(r => r.json()).then(console.log)
+      x-code-samples: *ref_16
+  /api/v1/users/{id}:
+    patch:
+      operationId: UserController_updateUser
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserDto'
+            example: *ref_10
+            examples:
+              default:
+                value: *ref_10
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_17
+        - lang: fetch
+          source: |-
+            fetch("http://localhost:9003/api/v1/users/{id}", {
+              method: "PATCH",
+              headers: {
+                'Authorization': 'Bearer <token>',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
+            }).then(r => r.json()).then(console.log)
+      x-code-samples: *ref_17
+    delete:
+      operationId: UserController_deleteUser
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_18
+        - lang: fetch
+          source: >-
+            fetch("http://localhost:9003/api/v1/users/{id}", { method: "DELETE",
+            headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
+            r.json()).then(console.log)
+      x-code-samples: *ref_18
+  /api/v1/users/{id}/status:
+    patch:
+      operationId: UserController_updateUserStatus
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserStatusDto'
+            example: *ref_13
+            examples:
+              default:
+                value: *ref_13
+      responses:
+        '200':
+          description: ''
+      tags: *ref_2
+      security: *ref_3
+      x-codeSamples: &ref_19
+        - lang: fetch
+          source: |-
+            fetch("http://localhost:9003/api/v1/users/{id}/status", {
+              method: "PATCH",
+              headers: {
+                'Authorization': 'Bearer <token>',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
+            }).then(r => r.json()).then(console.log)
+      x-code-samples: *ref_19
   /api/v1/auth/login:
     post:
       operationId: AuthController_login
@@ -127,20 +427,20 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AuthDto'
-            example: &ref_9
+            example: &ref_20
               phone: '01712345678'
               password: password123
             examples:
               default:
-                value: *ref_9
+                value: *ref_20
       responses:
         '200':
           description: Login successful, returns user data and token
         '401':
           description: Invalid credentials
-      tags: &ref_12
+      tags: &ref_23
         - Authentication
-      x-codeSamples: &ref_10
+      x-codeSamples: &ref_21
         - lang: fetch
           source: |-
             fetch("http://localhost:9003/api/v1/auth/login", {
@@ -151,7 +451,7 @@ paths:
               },
               body: JSON.stringify({\n  "phone": "01712345678",\n  "password": "password123"\n})
             }).then(r => r.json()).then(console.log)
-      x-code-samples: *ref_10
+      x-code-samples: *ref_21
   /api/v1/auth/signup:
     post:
       operationId: AuthController_signup
@@ -164,7 +464,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RegisterDto'
-            example: &ref_11
+            example: &ref_22
               name: John Doe
               phone: '01712345678'
               email: example@gmail.com
@@ -174,14 +474,14 @@ paths:
               role: USER
             examples:
               default:
-                value: *ref_11
+                value: *ref_22
       responses:
         '201':
           description: User registration successful
         '400':
           description: Invalid registration data
-      tags: *ref_12
-      x-codeSamples: &ref_13
+      tags: *ref_23
+      x-codeSamples: &ref_24
         - lang: fetch
           source: |-
             fetch("http://localhost:9003/api/v1/auth/signup", {
@@ -192,7 +492,7 @@ paths:
               },
               body: JSON.stringify({\n  "name": "John Doe",\n  "phone": "01712345678",\n  "email": "example@gmail.com",\n  "password": "securePassword123",\n  "gender": "MALE",\n  "address": "Rajshahi, Bangladesh",\n  "role": "USER"\n})
             }).then(r => r.json()).then(console.log)
-      x-code-samples: *ref_13
+      x-code-samples: *ref_24
   /api/v1/demo:
     post:
       operationId: DemoController_create
@@ -204,21 +504,21 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateDemoDto'
-            example: &ref_14
+            example: &ref_25
               title: Sample Item
               description: Starter template demo item description
               status: ACTIVE
             examples:
               default:
-                value: *ref_14
+                value: *ref_25
       responses:
         '201':
           description: ''
-      tags: &ref_16
+      tags: &ref_27
         - Demo
-      security: &ref_17
+      security: &ref_28
         - jwt: []
-      x-codeSamples: &ref_15
+      x-codeSamples: &ref_26
         - lang: fetch
           source: |-
             fetch("http://localhost:9003/api/v1/demo", {
@@ -229,7 +529,7 @@ paths:
               },
               body: JSON.stringify({\n  "title": "Sample Item",\n  "description": "Starter template demo item description",\n  "status": "ACTIVE"\n})
             }).then(r => r.json()).then(console.log)
-      x-code-samples: *ref_15
+      x-code-samples: *ref_26
     get:
       operationId: DemoController_findAll
       summary: List all demo items
@@ -237,15 +537,15 @@ paths:
       responses:
         '200':
           description: ''
-      tags: *ref_16
-      security: *ref_17
-      x-codeSamples: &ref_18
+      tags: *ref_27
+      security: *ref_28
+      x-codeSamples: &ref_29
         - lang: fetch
           source: >-
             fetch("http://localhost:9003/api/v1/demo", { method: "GET", headers:
             { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
-      x-code-samples: *ref_18
+      x-code-samples: *ref_29
   /api/v1/demo/{id}:
     get:
       operationId: DemoController_findOne
@@ -259,15 +559,15 @@ paths:
       responses:
         '200':
           description: ''
-      tags: *ref_16
-      security: *ref_17
-      x-codeSamples: &ref_19
+      tags: *ref_27
+      security: *ref_28
+      x-codeSamples: &ref_30
         - lang: fetch
           source: >-
             fetch("http://localhost:9003/api/v1/demo/{id}", { method: "GET",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
-      x-code-samples: *ref_19
+      x-code-samples: *ref_30
     patch:
       operationId: DemoController_update
       summary: Update a demo item
@@ -283,19 +583,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateDemoDto'
-            example: &ref_20
+            example: &ref_31
               title: Sample Item
               description: Starter template demo item description
               status: ACTIVE
             examples:
               default:
-                value: *ref_20
+                value: *ref_31
       responses:
         '200':
           description: ''
-      tags: *ref_16
-      security: *ref_17
-      x-codeSamples: &ref_21
+      tags: *ref_27
+      security: *ref_28
+      x-codeSamples: &ref_32
         - lang: fetch
           source: |-
             fetch("http://localhost:9003/api/v1/demo/{id}", {
@@ -306,7 +606,7 @@ paths:
               },
               body: JSON.stringify({\n  "title": "Sample Item",\n  "description": "Starter template demo item description",\n  "status": "ACTIVE"\n})
             }).then(r => r.json()).then(console.log)
-      x-code-samples: *ref_21
+      x-code-samples: *ref_32
     delete:
       operationId: DemoController_remove
       summary: Delete a demo item
@@ -319,15 +619,15 @@ paths:
       responses:
         '200':
           description: ''
-      tags: *ref_16
-      security: *ref_17
-      x-codeSamples: &ref_22
+      tags: *ref_27
+      security: *ref_28
+      x-codeSamples: &ref_33
         - lang: fetch
           source: >-
             fetch("http://localhost:9003/api/v1/demo/{id}", { method: "DELETE",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
-      x-code-samples: *ref_22
+      x-code-samples: *ref_33
 info:
   title: Monorepo Template API
   description: >-
@@ -344,14 +644,26 @@ components:
       bearerFormat: JWT
       type: http
   schemas:
-    UpdateUserDto:
+    UpdateProfileDto:
       type: object
       properties: {}
       example: *ref_1
+    ChangePasswordDto:
+      type: object
+      properties: {}
+      example: *ref_5
     CreateUserDto:
       type: object
       properties: {}
-      example: *ref_6
+      example: *ref_8
+    UpdateUserDto:
+      type: object
+      properties: {}
+      example: *ref_10
+    UpdateUserStatusDto:
+      type: object
+      properties: {}
+      example: *ref_13
     AuthDto:
       type: object
       properties:
@@ -368,7 +680,7 @@ components:
       required:
         - phone
         - password
-      example: *ref_9
+      example: *ref_20
     RegisterDto:
       type: object
       properties:
@@ -417,7 +729,7 @@ components:
         - name
         - phone
         - password
-      example: *ref_11
+      example: *ref_22
     CreateDemoDto:
       type: object
       properties:
@@ -433,14 +745,14 @@ components:
           _propertyName: description
         status:
           type: string
-          enum: &ref_23
+          enum: &ref_34
             - ACTIVE
             - INACTIVE
           default: ACTIVE
           _propertyName: status
       required:
         - title
-      example: *ref_14
+      example: *ref_25
     UpdateDemoDto:
       type: object
       properties:
@@ -456,7 +768,7 @@ components:
           _propertyName: description
         status:
           type: string
-          enum: *ref_23
+          enum: *ref_34
           default: ACTIVE
           _propertyName: status
-      example: *ref_20
+      example: *ref_31

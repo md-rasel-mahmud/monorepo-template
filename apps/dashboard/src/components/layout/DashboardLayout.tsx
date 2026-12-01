@@ -16,7 +16,7 @@ const DashboardLayout = () => {
     <SidebarProvider className="min-h-svh w-full overflow-x-hidden">
       <AppSidebar />
 
-      <SidebarInset className="h-svh min-w-0 overflow-y-auto">
+      <SidebarInset className="h-svh min-w-0 overflow-y-auto bg-muted/60 dark:bg-background">
         <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-card/95 px-4 backdrop-blur supports-backdrop-filter:bg-card/80 md:px-6">
           <div className="flex items-center gap-2 sm:gap-3">
             <SidebarTrigger />
@@ -28,7 +28,7 @@ const DashboardLayout = () => {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <img
-                src="/favicon.ico"
+                src="/logo.svg"
                 alt={APP_CONFIG.appName}
                 className="size-6 rounded-md object-contain"
               />

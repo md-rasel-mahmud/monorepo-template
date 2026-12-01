@@ -1,4 +1,11 @@
-import React from "react"
+import React, { useMemo } from "react"
+import { Link, useNavigate } from "react-router"
+import { useTranslation } from "react-i18next"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { toast } from "sonner"
+import { Button } from "@repo/ui/button"
 import {
   Card,
   CardContent,
@@ -7,47 +14,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/card"
-import { Button } from "@repo/ui/button"
-import { Input } from "@repo/ui/input"
-import { Label } from "@repo/ui/label"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@repo/ui/select"
-import { useTranslation } from "react-i18next"
-import { Link, useNavigate } from "react-router"
-import { useForm, Controller } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
-import { Gender } from "@/enums/gender.enums"
+  FormInput,
+  type FormInputConfig,
+} from "@/components/common/form/FormInput"
 import { APP_CONFIG } from "@/config/app.config"
+import { Gender } from "@/enums/gender.enums"
 import { useSignupMutation } from "@/lib/store/api/services/auth.service"
-
-const phoneRegex = /^(?:\+?8801|01)[3-9]\d{8}$/
 
 const signupSchema = z
   .object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    phone: z
-      .string()
-      .regex(
-        phoneRegex,
-        "Enter a valid Bangladeshi phone number (e.g. 017xxxxxxxx)"
-      ),
-    email: z
-      .string()
-      .email("Invalid email address")
-      .optional()
-      .or(z.literal("")),
-    gender: z.enum([Gender.MALE, Gender.FEMALE]),
+    name: z.string().min(2, "Full name is required"),
+    phone: z.string().min(10, "Valid phone number is required"),
+    email: z.string().email("Invalid email").optional().or(z.literal("")),
+    gender: z.nativeEnum(Gender),
     address: z.string().optional(),
     password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string().min(6, "Confirm password is required"),
+    confirmPassword: z.string().min(6, "Please confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -69,18 +52,70 @@ const DEFAULT_VALUES: SignUpFormValues = {
 export const SignUp: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [signupMutation, { isLoading: isSubmitting }] = useSignupMutation()
+  const [signupMutation, { isLoading }] = useSignupMutation()
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    setError,
-    formState: { errors },
-  } = useForm<SignUpFormValues>({
+  const { handleSubmit, control, setError } = useForm<SignUpFormValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: DEFAULT_VALUES,
   })
+
+  const formFields = useMemo<FormInputConfig[]>(
+    () => [
+      {
+        name: "name",
+        label: t("full name"),
+        type: "text",
+        placeholder: t("enter_full_name"),
+        required: true,
+      },
+      {
+        name: "phone",
+        label: t("phone number"),
+        type: "text",
+        placeholder: t("enter your phone number"),
+        required: true,
+      },
+      {
+        name: "email",
+        label: t("email"),
+        type: "email",
+        placeholder: "user@example.com",
+      },
+      {
+        name: "gender",
+        label: t("gender"),
+        type: "select",
+        placeholder: t("select_gender"),
+        required: true,
+        options: [
+          { label: t("male"), value: Gender.MALE },
+          { label: t("female"), value: Gender.FEMALE },
+        ],
+      },
+      {
+        name: "address",
+        label: t("address"),
+        type: "text",
+        placeholder: t("enter_address"),
+        className: "sm:col-span-2",
+      },
+      {
+        name: "password",
+        label: t("password"),
+        type: "password",
+        placeholder: t("enter your password"),
+        required: true,
+      },
+      {
+        name: "confirmPassword",
+        label: t("confirm_password"),
+        type: "password",
+        placeholder: t("confirm_password"),
+        required: true,
+      },
+    ],
+    [t]
+  )
 
   const onSubmit = async (values: SignUpFormValues) => {
     try {
@@ -98,7 +133,7 @@ export const SignUp: React.FC = () => {
       }).unwrap()
 
       toast.success(t("registration_successful"), {
-        description: t("welcome_to_monorepo_template"),
+        description: t("welcome_to_app", { appName: APP_CONFIG.appName }),
       })
     } catch (err: any) {
       const msg = err?.data?.message || err?.message || t("registration_failed")
@@ -110,6 +145,13 @@ export const SignUp: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <div className="w-full max-w-xl space-y-6">
         <div className="space-y-2 text-center">
+          <div className="flex justify-center">
+            <img
+              src="/logo.svg"
+              alt={APP_CONFIG.appName}
+              className="size-12 rounded-xl object-contain"
+            />
+          </div>
           <h1 className="text-3xl font-bold tracking-tight text-primary">
             {APP_CONFIG.appName}
           </h1>
@@ -121,151 +163,33 @@ export const SignUp: React.FC = () => {
         <Card className="shadow-md">
           <CardHeader>
             <CardTitle>{t("signup")}</CardTitle>
-            <CardDescription>{t("signup_description")}</CardDescription>
+            <CardDescription>
+              {t("signup_description", { appName: APP_CONFIG.appName })}
+            </CardDescription>
           </CardHeader>
 
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="name">{t("full name")} *</Label>
-                  <Input
-                    id="name"
-                    placeholder={t("enter_full_name")}
-                    {...register("name")}
-                  />
-                  {errors.name && (
-                    <p className="text-xs text-destructive">
-                      {errors.name.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="phone">{t("phone number")} *</Label>
-                  <Input
-                    id="phone"
-                    placeholder="017xxxxxxxx"
-                    {...register("phone")}
-                  />
-                  {errors.phone && (
-                    <p className="text-xs text-destructive">
-                      {errors.phone.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">
-                    {t("email")} ({t("optional")})
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="email@example.com"
-                    {...register("email")}
-                  />
-                  {errors.email && (
-                    <p className="text-xs text-destructive">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="gender">{t("gender")} *</Label>
-                  <Controller
-                    control={control}
-                    name="gender"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={t("select_gender")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={Gender.MALE}>
-                            {t("male")}
-                          </SelectItem>
-                          <SelectItem value={Gender.FEMALE}>
-                            {t("female")}
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="address">
-                    {t("address")} ({t("optional")})
-                  </Label>
-                  <Input
-                    id="address"
-                    placeholder={t("enter_address")}
-                    {...register("address")}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="password">{t("password")} *</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    {...register("password")}
-                  />
-                  {errors.password && (
-                    <p className="text-xs text-destructive">
-                      {errors.password.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="confirmPassword">
-                    {t("confirm_password")} *
-                  </Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    {...register("confirmPassword")}
-                  />
-                  {errors.confirmPassword && (
-                    <p className="text-xs text-destructive">
-                      {errors.confirmPassword.message}
-                    </p>
-                  )}
-                </div>
+                <FormInput control={control} formData={formFields} />
               </div>
 
               <Button
                 type="submit"
-                size="lg"
-                className="w-full py-5 text-base font-semibold"
-                disabled={isSubmitting}
+                className="w-full py-5"
+                disabled={isLoading}
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t("registering")}
-                  </>
-                ) : (
-                  t("signup")
-                )}
+                {isLoading ? t("registering") : t("signup")}
               </Button>
             </form>
           </CardContent>
 
-          <CardFooter className="justify-center border-t py-4">
-            <div className="text-sm text-muted-foreground">
+          <CardFooter>
+            <div className="w-full text-center text-sm text-muted-foreground">
               {t("already_have_account")}{" "}
               <Link
                 to="/auth/login"
-                className="font-semibold text-primary hover:underline"
+                className="text-primary hover:underline"
               >
                 {t("login_here")}
               </Link>

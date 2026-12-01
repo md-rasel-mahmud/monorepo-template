@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react"
+import { ArrowRight, ShoppingBag } from "lucide-react"
 import { Button } from "@repo/ui/button"
 import { Badge } from "@repo/ui/badge"
 import { DotPattern } from "@/components/dot-pattern"
@@ -21,7 +21,6 @@ export function HeroSection() {
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-6 flex justify-center">
             <Badge variant="outline" className="px-4 py-1.5 border-foreground/30">
-              <Sparkles className="mr-2 h-3.5 w-3.5" />
               {APP_CONFIG.shortDescription}
             </Badge>
           </div>

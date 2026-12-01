@@ -1,12 +1,4 @@
-import { useState } from "react"
-import { useSelector } from "react-redux"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-
-import { Gender } from "@/enums/gender.enums"
 import {
   Card,
   CardContent,
@@ -15,104 +7,37 @@ import {
   CardDescription,
 } from "@repo/ui/card"
 import { Button } from "@repo/ui/button"
-import { Input } from "@repo/ui/input"
 import { Badge } from "@repo/ui/badge"
 import { Avatar, AvatarFallback } from "@repo/ui/avatar"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@repo/ui/select"
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from "@repo/ui/form"
+import { FormInput } from "@/components/common/form/FormInput"
 import {
   IconEdit,
   IconDeviceFloppy,
   IconX,
   IconUser,
 } from "@tabler/icons-react"
-import type { RootState } from "@/lib/store/store"
-import { useUpdateCurrentUserMutation } from "@/lib/store/api/services/user.service"
+import { useProfileForm } from "@/features/profile"
 
-const profileSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  phone: z.string().min(1, "Phone is required"),
-  password: z
-    .string()
-    .min(6, "Password must be at least 6 characters")
-    .optional()
-    .or(z.literal("")),
-  email: z.string().email("Invalid email").optional().or(z.literal("")),
-  gender: z.nativeEnum(Gender, { message: "Gender is required" }),
-  address: z.string().optional().or(z.literal("")),
-})
-
-type ProfileFormData = z.infer<typeof profileSchema>
+const getInitials = (name: string) =>
+  name
+    ?.split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2) || "U"
 
 const ProfilePage = () => {
   const { t } = useTranslation()
-  const authUser = useSelector((state: RootState) => state.auth.user)
-  const [isEditing, setIsEditing] = useState(false)
-  const [updateCurrentUser, { isLoading: isSaving }] =
-    useUpdateCurrentUserMutation()
-
-  const userData = authUser?.user
-  const profile = authUser?.profile || userData
-
-  const getInitials = (name: string) => {
-    return (
-      name
-        ?.split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2) || "U"
-    )
-  }
-
-  const form = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      name: profile?.name || "",
-      phone: userData?.phone || "",
-      password: "",
-      email: userData?.email || "",
-      gender: (profile?.gender as Gender) || Gender.MALE,
-      address: profile?.address || "",
-    },
-  })
-
-  const onSubmit = async (data: ProfileFormData) => {
-    try {
-      await updateCurrentUser({
-        body: {
-          name: data.name,
-          password: data.password || undefined,
-          email: data.email || undefined,
-          gender: data.gender,
-          address: data.address || undefined,
-        },
-      }).unwrap()
-      toast.success(t("profile_updated"))
-      setIsEditing(false)
-      form.setValue("password", "")
-    } catch {
-      // error handled by middleware
-    }
-  }
-
-  const handleCancel = () => {
-    form.reset()
-    setIsEditing(false)
-  }
+  const {
+    userData,
+    isEditing,
+    setIsEditing,
+    isSaving,
+    form,
+    formFields,
+    handleSubmit,
+    handleCancel,
+  } = useProfileForm()
 
   const roleLabel = t(String(userData?.role || "user").toLowerCase(), {
     defaultValue: userData?.role,
@@ -138,7 +63,10 @@ const ProfilePage = () => {
               <IconX className="size-4" />
               {t("cancel")}
             </Button>
-            <Button onClick={form.handleSubmit(onSubmit)} disabled={isSaving}>
+            <Button
+              onClick={form.handleSubmit(handleSubmit)}
+              disabled={isSaving}
+            >
               <IconDeviceFloppy className="size-4" />
               {isSaving ? t("saving") : t("save")}
             </Button>
@@ -149,191 +77,103 @@ const ProfilePage = () => {
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <div className="space-y-6">
           {isEditing ? (
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-6"
-              >
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{t("basic_information")}</CardTitle>
-                    <CardDescription>
-                      {t("basic_info_description")}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("full name")}</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("phone")}</FormLabel>
-                          <FormControl>
-                            <Input {...field} disabled />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("email")}</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="email" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="gender"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("gender")}</FormLabel>
-                          <FormControl>
-                            <Select
-                              value={field.value || ""}
-                              onValueChange={(val) =>
-                                field.onChange(val as Gender)
-                              }
-                            >
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder={t("select_gender")} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value={Gender.MALE}>
-                                  {t("male")}
-                                </SelectItem>
-                                <SelectItem value={Gender.FEMALE}>
-                                  {t("female")}
-                                </SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="address"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("address")}</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            {t("password")} ({t("optional")})
-                          </FormLabel>
-                          <FormControl>
-                            <Input {...field} type="password" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </CardContent>
-                </Card>
-              </form>
-            </Form>
+            <form
+              onSubmit={form.handleSubmit(handleSubmit)}
+              className="space-y-6"
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t("basic_information")}</CardTitle>
+                  <CardDescription>
+                    {t("basic_info_description")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormInput control={form.control} formData={formFields} />
+                </CardContent>
+              </Card>
+            </form>
           ) : (
             <Card>
               <CardHeader>
                 <CardTitle>{t("basic_information")}</CardTitle>
                 <CardDescription>{t("basic_info_description")}</CardDescription>
               </CardHeader>
-              <CardContent>
-                <dl className="space-y-4">
-                  <div>
-                    <dt className="text-sm text-muted-foreground">
-                      {t("full name")}
-                    </dt>
-                    <dd className="font-medium">{profile?.name || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm text-muted-foreground">
-                      {t("phone")}
-                    </dt>
-                    <dd className="font-medium">{userData?.phone || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm text-muted-foreground">
-                      {t("email")}
-                    </dt>
-                    <dd className="font-medium">{userData?.email || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm text-muted-foreground">
-                      {t("gender")}
-                    </dt>
-                    <dd className="font-medium">
-                      {profile?.gender
-                        ? t(profile.gender.toLowerCase())
-                        : "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm text-muted-foreground">
-                      {t("address")}
-                    </dt>
-                    <dd className="font-medium">{profile?.address || "—"}</dd>
-                  </div>
-                </dl>
+              <CardContent className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    {t("full name")}
+                  </p>
+                  <p className="font-medium">{userData?.name || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t("phone")}</p>
+                  <p className="font-medium">{userData?.phone || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t("email")}</p>
+                  <p className="font-medium">{userData?.email || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t("gender")}</p>
+                  <p className="font-medium">
+                    {userData?.gender
+                      ? t(String(userData.gender).toLowerCase(), {
+                          defaultValue: userData.gender,
+                        })
+                      : "—"}
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="text-xs text-muted-foreground">
+                    {t("address")}
+                  </p>
+                  <p className="font-medium">{userData?.address || "—"}</p>
+                </div>
               </CardContent>
             </Card>
           )}
         </div>
 
-        <div className="space-y-6">
-          <Card>
-            <CardContent className="flex flex-col items-center gap-3 pt-6 text-center">
-              <Avatar size="lg" className="size-20">
-                <AvatarFallback className="text-lg">
-                  {getInitials(profile?.name || "")}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <h3 className="text-lg font-semibold">
-                  {profile?.name || "—"}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {userData?.email || userData?.phone}
-                </p>
-              </div>
-              <Badge variant="secondary" className="capitalize">
-                <IconUser className="mr-1 size-3" />
-                {roleLabel}
-              </Badge>
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="h-fit">
+          <CardContent className="flex flex-col items-center gap-4 pt-6 text-center">
+            <Avatar className="size-20">
+              <AvatarFallback className="bg-primary/10 text-lg font-semibold text-primary">
+                {userData?.name ? (
+                  getInitials(userData.name)
+                ) : (
+                  <IconUser className="size-8" />
+                )}
+              </AvatarFallback>
+            </Avatar>
+            <div className="space-y-1">
+              <h3 className="text-lg font-semibold">
+                {userData?.name || "—"}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {userData?.phone || ""}
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Badge variant="secondary">{roleLabel}</Badge>
+              {userData?.status && (
+                <Badge
+                  variant={
+                    userData.status === "BANNED"
+                      ? "destructive"
+                      : userData.status === "INACTIVE"
+                        ? "secondary"
+                        : "default"
+                  }
+                >
+                  {t(String(userData.status).toLowerCase(), {
+                    defaultValue: userData.status,
+                  })}
+                </Badge>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

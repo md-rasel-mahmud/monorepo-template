@@ -43,9 +43,6 @@ export class User extends Document {
     default: Status.ACTIVE,
   })
   status: Status;
-
-  @Prop({ type: Boolean, default: true })
-  isActive: boolean;
 }
 
 const UserSchema = SchemaFactory.createForClass(User);
