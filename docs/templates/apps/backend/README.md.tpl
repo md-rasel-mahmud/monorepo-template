@@ -12,6 +12,8 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
+Local dev listens on `http://localhost:{{ports.backend}}` from [`../../app.config.json`](../../app.config.json). For production set `APP_URL` to the public API origin and `FRONTEND_URL` to a comma-separated CORS allow-list of dashboard/web origins (runtime values).
+
 ## Modules
 
 - `auth` — JWT authentication & registration (`/api/v1/auth`)

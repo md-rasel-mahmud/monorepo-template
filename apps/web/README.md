@@ -14,10 +14,12 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
+Local dev uses port `9001` from [`../../app.config.json`](../../app.config.json). For production set `NEXT_PUBLIC_DASHBOARD_URL` before building, e.g. `https://app.example.com` (build-time value).
+
 ## Commands
 
 ```sh
-pnpm dev          # Start dev server (http://localhost:9000)
+pnpm dev          # Start dev server (http://localhost:9001)
 pnpm build        # Build Next.js app
 pnpm check-types  # Run Next typegen + TypeScript check
 pnpm lint         # Run ESLint

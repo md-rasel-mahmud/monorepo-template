@@ -18,19 +18,19 @@ export interface RootAppInfo {
 }
 
 const DEFAULT_APP_INFO: RootAppInfo = {
-  appName: "Rajshahir Hat",
-  slug: "rajshahir-hat",
+  appName: "Monorepo Template",
+  slug: "monorepo-template",
   description:
-    "Rajshahir Hat is a modern full-stack e-commerce starter boilerplate built with NestJS, MongoDB, React, and Next.js.",
-  shortDescription: "Modern e-commerce starter boilerplate",
+    "This is a modern full-stack template built with NestJS, MongoDB, React, and Next.js.",
+  shortDescription: "Modern full-stack template",
   version: "1.0.0",
-  author: "Rajshahir Hat Team",
-  website: "https://rajshahirhat.com",
-  email: "support@rajshahirhat.com",
+  author: "Monorepo Template Team",
+  website: "https://example.com",
+  email: "[EMAIL_ADDRESS]",
   ports: {
-    web: 7711,
-    dashboard: 7722,
-    backend: 7733,
+    web: 9000,
+    dashboard: 8000,
+    backend: 7000,
   },
 };
 

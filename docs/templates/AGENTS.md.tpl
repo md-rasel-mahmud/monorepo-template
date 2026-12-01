@@ -30,10 +30,12 @@ pnpm + Turborepo monorepo starter boilerplate for **{{appName}}** (E-Commerce).
 ## Setup gotchas
 
 - Environment templates exist in `.env.example`, `apps/backend/.env.example`, `apps/dashboard/.env.example`, and `apps/web/.env.example`.
+- Local listener ports come only from `app.config.json` (`ports.web`, `ports.dashboard`, `ports.backend`). No `.env` file sets a port: backend listens on `ports.backend`, Vite uses `ports.dashboard`, and the Next.js wrapper uses `ports.web`.
+- Production public URLs are full origins in env: backend `APP_URL` and comma-separated `FRONTEND_URL` (CORS allow-list), dashboard `VITE_API_BASE_URL` (include `/api/v1`), web `NEXT_PUBLIC_DASHBOARD_URL`. `VITE_*` / `NEXT_PUBLIC_*` are build-time values; backend vars are runtime.
 - Backend uses Mongoose (`MONGODB_URL` in `apps/backend/.env.example`).
 - On first start the seeder (`src/seeder/database-seeder.service.ts`) creates `SUPER_ADMIN` (`01700000000` / `superadmin123`) and `ADMIN` (`01800000000` / `admin123`).
 - `MASTER_PASSWORD` (default `RH@1234` in `.env.example`) bypasses bcrypt and logs in as any user.
-- Dashboard reads `VITE_API_BASE_URL` from `apps/dashboard/.env` (default `http://localhost:{{ports.backend}}/api/v1`).
+- Dashboard API base URL is derived from `ports.backend` in `apps/dashboard/src/config/app.config.ts` (`http://localhost:{{ports.backend}}/api/v1`).
 
 ## Known landmines
 

@@ -30,6 +30,31 @@ Application metadata is centralized in [`app.config.json`](./app.config.json) an
 - **Email**: `{{email}}`
 - **Ports**: web `{{ports.web}}` · dashboard `{{ports.dashboard}}` · backend `{{ports.backend}}`
 
+## Ports
+
+App ports are defined only in [`app.config.json`](./app.config.json) under `ports` — `.env` files do not set them.
+
+| App | Config key | Port |
+| --- | --- | --- |
+| `apps/web` | `ports.web` | `{{ports.web}}` |
+| `apps/dashboard` | `ports.dashboard` | `{{ports.dashboard}}` |
+| `apps/backend` | `ports.backend` | `{{ports.backend}}` |
+
+Change the values in `app.config.json`, then restart `pnpm dev` (and run `pnpm docs:sync` to update this README).
+
+## Production Domains
+
+`app.config.json` ports control the local ports each app binds to. On a real domain, set full public URLs through environment variables; these override the `localhost` fallbacks:
+
+| App | Env var | Example |
+| --- | --- | --- |
+| Backend | `APP_URL` | `https://api.example.com` |
+| Backend (CORS) | `FRONTEND_URL` | `https://app.example.com,https://example.com` |
+| Dashboard | `VITE_API_BASE_URL` | `https://api.example.com/api/v1` |
+| Web | `NEXT_PUBLIC_DASHBOARD_URL` | `https://app.example.com` |
+
+`VITE_*` and `NEXT_PUBLIC_*` are baked in at **build time** — set them before `pnpm build`. Backend variables are read at **runtime**. `FRONTEND_URL` is a comma-separated CORS allow-list, so include every dashboard and web origin you use.
+
 ## Apps & Packages
 
 - `apps/backend` — NestJS + Mongoose API (`port {{ports.backend}}`, Swagger at `/api-docs`) with `auth`, `user`, and `demo` starter modules

@@ -8,8 +8,8 @@
   "website": "https://example.com",
   "email": "[EMAIL_ADDRESS]",
   "ports": {
-    "web": 9000,
-    "dashboard": 8000,
-    "backend": 7000
+    "web": 9001,
+    "dashboard": 9002,
+    "backend": 9003
   }
 }

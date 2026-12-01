@@ -14,7 +14,7 @@ paths:
       x-codeSamples: &ref_0
         - lang: fetch
           source: >-
-            fetch("http://localhost:7733/api/v1/users/profile", { method: "GET",
+            fetch("http://localhost:9003/api/v1/users/profile", { method: "GET",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
       x-code-samples: *ref_0
@@ -39,7 +39,7 @@ paths:
       x-codeSamples: &ref_4
         - lang: fetch
           source: |-
-            fetch("http://localhost:7733/api/v1/users/profile", {
+            fetch("http://localhost:9003/api/v1/users/profile", {
               method: "PATCH",
               headers: {
                 'Authorization': 'Bearer <token>',
@@ -60,7 +60,7 @@ paths:
       x-codeSamples: &ref_5
         - lang: fetch
           source: >-
-            fetch("http://localhost:7733/api/v1/users/admins", { method: "GET",
+            fetch("http://localhost:9003/api/v1/users/admins", { method: "GET",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
       x-code-samples: *ref_5
@@ -85,7 +85,7 @@ paths:
       x-codeSamples: &ref_7
         - lang: fetch
           source: |-
-            fetch("http://localhost:7733/api/v1/users/admins", {
+            fetch("http://localhost:9003/api/v1/users/admins", {
               method: "POST",
               headers: {
                 'Authorization': 'Bearer <token>',
@@ -111,7 +111,7 @@ paths:
       x-codeSamples: &ref_8
         - lang: fetch
           source: >-
-            fetch("http://localhost:7733/api/v1/users/admins/{id}/status", {
+            fetch("http://localhost:9003/api/v1/users/admins/{id}/status", {
             method: "PATCH", headers: { 'Authorization': 'Bearer <token>' }
             }).then(r => r.json()).then(console.log)
       x-code-samples: *ref_8
@@ -143,7 +143,7 @@ paths:
       x-codeSamples: &ref_10
         - lang: fetch
           source: |-
-            fetch("http://localhost:7733/api/v1/auth/login", {
+            fetch("http://localhost:9003/api/v1/auth/login", {
               method: "POST",
               headers: {
                 'Authorization': 'Bearer <token>',
@@ -184,7 +184,7 @@ paths:
       x-codeSamples: &ref_13
         - lang: fetch
           source: |-
-            fetch("http://localhost:7733/api/v1/auth/signup", {
+            fetch("http://localhost:9003/api/v1/auth/signup", {
               method: "POST",
               headers: {
                 'Authorization': 'Bearer <token>',
@@ -221,7 +221,7 @@ paths:
       x-codeSamples: &ref_15
         - lang: fetch
           source: |-
-            fetch("http://localhost:7733/api/v1/demo", {
+            fetch("http://localhost:9003/api/v1/demo", {
               method: "POST",
               headers: {
                 'Authorization': 'Bearer <token>',
@@ -242,7 +242,7 @@ paths:
       x-codeSamples: &ref_18
         - lang: fetch
           source: >-
-            fetch("http://localhost:7733/api/v1/demo", { method: "GET", headers:
+            fetch("http://localhost:9003/api/v1/demo", { method: "GET", headers:
             { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
       x-code-samples: *ref_18
@@ -264,7 +264,7 @@ paths:
       x-codeSamples: &ref_19
         - lang: fetch
           source: >-
-            fetch("http://localhost:7733/api/v1/demo/{id}", { method: "GET",
+            fetch("http://localhost:9003/api/v1/demo/{id}", { method: "GET",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
       x-code-samples: *ref_19
@@ -298,7 +298,7 @@ paths:
       x-codeSamples: &ref_21
         - lang: fetch
           source: |-
-            fetch("http://localhost:7733/api/v1/demo/{id}", {
+            fetch("http://localhost:9003/api/v1/demo/{id}", {
               method: "PATCH",
               headers: {
                 'Authorization': 'Bearer <token>',
@@ -324,15 +324,15 @@ paths:
       x-codeSamples: &ref_22
         - lang: fetch
           source: >-
-            fetch("http://localhost:7733/api/v1/demo/{id}", { method: "DELETE",
+            fetch("http://localhost:9003/api/v1/demo/{id}", { method: "DELETE",
             headers: { 'Authorization': 'Bearer <token>' } }).then(r =>
             r.json()).then(console.log)
       x-code-samples: *ref_22
 info:
-  title: Rajshahir Hat API
+  title: Monorepo Template API
   description: >-
-    Rajshahir Hat is a modern full-stack e-commerce starter boilerplate built
-    with NestJS, MongoDB, React, and Next.js.
+    This is a modern full-stack template built with NestJS, MongoDB, React, and
+    Next.js.
   version: 1.0.0
   contact: {}
 tags: []

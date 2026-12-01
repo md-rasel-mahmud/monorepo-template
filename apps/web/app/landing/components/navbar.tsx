@@ -13,10 +13,7 @@ import {
 import { Logo } from "@/components/logo"
 import { ModeToggle } from "@/components/mode-toggle"
 import { useTheme } from "@/components/theme-provider"
-import { APP_CONFIG } from "@/config/app.config"
-
-const DASHBOARD_URL =
-  process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:7722"
+import { APP_CONFIG, DASHBOARD_URL } from "@/config/app.config"
 
 const navigationItems = [
   { name: "Home", href: "#hero" },

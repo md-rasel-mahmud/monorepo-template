@@ -14,10 +14,12 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
+Local dev uses port `9002` from [`../../app.config.json`](../../app.config.json). For production set `VITE_API_BASE_URL` before building, e.g. `https://api.example.com/api/v1` (build-time value).
+
 ## Commands
 
 ```sh
-pnpm dev        # Start dev server (http://localhost:8000)
+pnpm dev        # Start dev server (http://localhost:9002)
 pnpm build      # Build production bundle
 pnpm typecheck  # Run TypeScript check
 pnpm lint       # Run ESLint

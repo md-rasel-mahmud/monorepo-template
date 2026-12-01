@@ -12,6 +12,8 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
+Local dev uses port `{{ports.dashboard}}` from [`../../app.config.json`](../../app.config.json). For production set `VITE_API_BASE_URL` before building, e.g. `https://api.example.com/api/v1` (build-time value).
+
 ## Commands
 
 ```sh

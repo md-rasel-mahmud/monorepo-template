@@ -2,6 +2,7 @@ import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import appConfig from "../../app.config.json"
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,7 +14,12 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 7722,
+    port: appConfig.ports.dashboard,
+    strictPort: true,
+  },
+  preview: {
+    port: appConfig.ports.dashboard,
+    strictPort: true,
   },
   build: {
     rollupOptions: {

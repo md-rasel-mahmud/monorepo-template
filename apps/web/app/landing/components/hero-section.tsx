@@ -5,10 +5,7 @@ import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react"
 import { Button } from "@repo/ui/button"
 import { Badge } from "@repo/ui/badge"
 import { DotPattern } from "@/components/dot-pattern"
-import { APP_CONFIG } from "@/config/app.config"
-
-const DASHBOARD_URL =
-  process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:7722"
+import { APP_CONFIG, DASHBOARD_URL } from "@/config/app.config"
 
 export function HeroSection() {
   return (

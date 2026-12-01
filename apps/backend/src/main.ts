@@ -25,26 +25,37 @@ async function bootstrap() {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }
   app.use("/uploads", express.static(uploadsDir));
-  const allowedOrigins = process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",")
-    : [
-        "http://localhost:7722",
-        "http://localhost:7733",
-        "http://localhost:7711",
-      ];
+
+  const configuredOrigins = (process.env.FRONTEND_URL ?? "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  const isDevelopment = process.env.NODE_ENV !== "production";
+  const localOrigins = isDevelopment
+    ? [
+        `http://localhost:${APP_INFO.ports.web}`,
+        `http://localhost:${APP_INFO.ports.dashboard}`,
+        `http://localhost:${APP_INFO.ports.backend}`,
+      ]
+    : [];
+  const allowedOrigins = [...new Set([...configuredOrigins, ...localOrigins])];
 
   app.enableCors({
     origin: (origin, callback) => {
       // allow requests with no origin (like mobile apps, curl, server-to-server)
       if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.includes(origin) ||
-        /^http:\/\/localhost:\d+$/.test(origin) ||
-        /\.localhost:\d+$/.test(origin)
-      ) {
-        return callback(null, true);
-      }
-      return callback(null, true); // permissive in dev / multi-tenant
+
+      const normalizedOrigin = origin.replace(/\/+$/, "");
+      const isLocalhost =
+        isDevelopment &&
+        /^http:\/\/(localhost|127\.0\.0\.1|[a-z0-9-]+\.localhost)(:\d+)?$/i.test(
+          normalizedOrigin,
+        );
+
+      return callback(
+        null,
+        allowedOrigins.includes(normalizedOrigin) || isLocalhost,
+      );
     },
     credentials: true,
   });
@@ -84,8 +95,9 @@ async function bootstrap() {
 
   // Add code samples (curl and fetch) to each operation so Swagger UI shows them
   try {
+    const publicBaseUrl = process.env.APP_URL?.replace(/\/+$/, "");
     const baseUrl =
-      process.env.APP_URL || `http://localhost:${process.env.PORT || 7733}`;
+      publicBaseUrl || `http://localhost:${APP_INFO.ports.backend}`;
     const paths = document.paths || {};
     // helper to build a simple example object from a JSON Schema
     const components = (document as any).components || {};
@@ -257,7 +269,7 @@ async function bootstrap() {
   app.useGlobalFilters(new MongoExceptionFilter());
   app.useGlobalInterceptors(new I18nInterceptor());
 
-  await app.listen(process.env.PORT || 7733);
+  await app.listen(APP_INFO.ports.backend);
   console.log(`Application is running on: ${await app.getUrl()}`);
 }
 bootstrap();

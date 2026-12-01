@@ -29,9 +29,9 @@ Application metadata is centralized in [`app.config.json`](./app.config.json) an
   "website": "https://example.com",
   "email": "[EMAIL_ADDRESS]",
   "ports": {
-    "web": 9000,
-    "dashboard": 8000,
-    "backend": 7000
+    "web": 9001,
+    "dashboard": 9002,
+    "backend": 9003
   }
 }
 ```
@@ -44,13 +44,38 @@ Application metadata is centralized in [`app.config.json`](./app.config.json) an
 - **Author**: `Monorepo Template Team`
 - **Website**: `https://example.com`
 - **Email**: `[EMAIL_ADDRESS]`
-- **Ports**: web `9000` · dashboard `8000` · backend `7000`
+- **Ports**: web `9001` · dashboard `9002` · backend `9003`
+
+## Ports
+
+App ports are defined only in [`app.config.json`](./app.config.json) under `ports` — `.env` files do not set them.
+
+| App | Config key | Port |
+| --- | --- | --- |
+| `apps/web` | `ports.web` | `9001` |
+| `apps/dashboard` | `ports.dashboard` | `9002` |
+| `apps/backend` | `ports.backend` | `9003` |
+
+Change the values in `app.config.json`, then restart `pnpm dev` (and run `pnpm docs:sync` to update this README).
+
+## Production Domains
+
+`app.config.json` ports control the local ports each app binds to. On a real domain, set full public URLs through environment variables; these override the `localhost` fallbacks:
+
+| App | Env var | Example |
+| --- | --- | --- |
+| Backend | `APP_URL` | `https://api.example.com` |
+| Backend (CORS) | `FRONTEND_URL` | `https://app.example.com,https://example.com` |
+| Dashboard | `VITE_API_BASE_URL` | `https://api.example.com/api/v1` |
+| Web | `NEXT_PUBLIC_DASHBOARD_URL` | `https://app.example.com` |
+
+`VITE_*` and `NEXT_PUBLIC_*` are baked in at **build time** — set them before `pnpm build`. Backend variables are read at **runtime**. `FRONTEND_URL` is a comma-separated CORS allow-list, so include every dashboard and web origin you use.
 
 ## Apps & Packages
 
-- `apps/backend` — NestJS + Mongoose API (`port 7000`, Swagger at `/api-docs`) with `auth`, `user`, and `demo` starter modules
-- `apps/dashboard` — React 19 + Vite 7 admin dashboard (`port 8000`) with Redux Toolkit, RTK Query, Tailwind CSS, and EN/BN i18n
-- `apps/web` — Next.js 16 demo landing / storefront app (`port 9000`)
+- `apps/backend` — NestJS + Mongoose API (`port 9003`, Swagger at `/api-docs`) with `auth`, `user`, and `demo` starter modules
+- `apps/dashboard` — React 19 + Vite 7 admin dashboard (`port 9002`) with Redux Toolkit, RTK Query, Tailwind CSS, and EN/BN i18n
+- `apps/web` — Next.js 16 demo landing / storefront app (`port 9001`)
 - `packages/ui` — Shared shadcn/ui component library (`@repo/ui`)
 - `packages/eslint-config` — Shared ESLint configs
 - `packages/typescript-config` — Shared TypeScript configs
@@ -79,9 +104,9 @@ pnpm install
 pnpm dev                        # Run all apps in dev mode
 pnpm build                      # Build all apps and packages
 pnpm check-types                # Type-check packages & apps
-pnpm --filter backend start:dev # Run backend only (port 7000)
-pnpm --filter dashboard dev     # Run dashboard only (port 8000)
-pnpm --filter web dev           # Run web landing only (port 9000)
+pnpm --filter backend start:dev # Run backend only (port 9003)
+pnpm --filter dashboard dev     # Run dashboard only (port 9002)
+pnpm --filter web dev           # Run web landing only (port 9001)
 pnpm dev:stream                 # Same as `pnpm dev` but with plain, prefixed logs
 ```
 
