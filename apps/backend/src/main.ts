@@ -14,6 +14,34 @@ import { APP_INFO } from "./config";
 import { HttpExceptionFilter, I18nInterceptor, ErrorFormatter } from "./common";
 import { MongoExceptionFilter } from "./common/http-exception/mongo-exeption.filter";
 
+function isLocalDevOrigin(origin: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(origin);
+    if (protocol !== "http:" && protocol !== "https:") {
+      return false;
+    }
+
+    const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host === "0.0.0.0" ||
+      host.endsWith(".localhost") ||
+      host.endsWith(".local")
+    ) {
+      return true;
+    }
+
+    // Allow private LAN IPv4 ranges (e.g. Vite `server.host: true` network URLs)
+    return /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/.test(
+      host,
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
@@ -46,18 +74,15 @@ async function bootstrap() {
       if (!origin) return callback(null, true);
 
       const normalizedOrigin = origin.replace(/\/+$/, "");
-      const isLocalhost =
-        isDevelopment &&
-        /^http:\/\/(localhost|127\.0\.0\.1|[a-z0-9-]+\.localhost)(:\d+)?$/i.test(
-          normalizedOrigin,
-        );
+      const isAllowed =
+        allowedOrigins.includes(normalizedOrigin) ||
+        (isDevelopment && isLocalDevOrigin(normalizedOrigin));
 
-      return callback(
-        null,
-        allowedOrigins.includes(normalizedOrigin) || isLocalhost,
-      );
+      return callback(null, isAllowed);
     },
     credentials: true,
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
+    optionsSuccessStatus: 204,
   });
   app.setGlobalPrefix("api/v1"); //route prefix
   app.useGlobalPipes(
@@ -246,7 +271,7 @@ async function bootstrap() {
     }
   } catch (e) {
     // non-fatal
-     
+
     console.warn(
       "Failed to add code samples to OpenAPI document:",
       e?.message || e,
@@ -259,7 +284,7 @@ async function bootstrap() {
     fs.writeFileSync(path.join(process.cwd(), "docs.yaml"), out, "utf8");
   } catch (err) {
     // ignore write errors in environments where filesystem may be read-only
-     
+
     console.warn("Could not write docs.yaml:", err?.message || err);
   }
 
