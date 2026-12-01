@@ -1,4 +1,4 @@
-export { cn } from "@repo/ui/lib/utils"
+export { cn } from "cn"
 
 export const errorSetter = (
   error: { data?: { data?: Array<{ field: string; message: string }> } },

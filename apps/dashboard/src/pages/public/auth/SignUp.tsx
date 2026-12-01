@@ -98,11 +98,10 @@ export const SignUp: React.FC = () => {
       }).unwrap()
 
       toast.success(t("registration_successful"), {
-        description: t("welcome_to_rajshahir_hat"),
+        description: t("welcome_to_monorepo_template"),
       })
     } catch (err: any) {
-      const msg =
-        err?.data?.message || err?.message || t("registration_failed")
+      const msg = err?.data?.message || err?.message || t("registration_failed")
       toast.error(t("signup_failed"), { description: msg })
     }
   }

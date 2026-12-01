@@ -1,8 +1,8 @@
 {
-  "name": "rajshahir-hat",
+  "name": "monorepo-template",
   "version": "1.0.0",
-  "description": "Rajshahir Hat is a modern full-stack e-commerce starter boilerplate built with NestJS, MongoDB, React, and Next.js.",
-  "author": "Rajshahir Hat Team",
+  "description": "Monorepo Template is a modern full-stack e-commerce starter boilerplate built with NestJS, MongoDB, React, and Next.js.",
+  "author": "Monorepo Template Team",
   "private": true,
   "scripts": {
     "build": "turbo run build",
