@@ -11,5 +11,34 @@
     "web": 9001,
     "dashboard": 9002,
     "backend": 9003
-  }
+  },
+  "seedUsers": [
+    {
+      "key": "super_admin",
+      "label": "Super Admin",
+      "name": "Super Admin",
+      "email": "superadmin@example.com",
+      "phone": "01700000000",
+      "password": "superadmin123",
+      "role": "SUPER_ADMIN"
+    },
+    {
+      "key": "admin",
+      "label": "Admin",
+      "name": "Admin",
+      "email": "admin@example.com",
+      "phone": "01800000000",
+      "password": "admin123",
+      "role": "ADMIN"
+    },
+    {
+      "key": "demo_user",
+      "label": "Demo User",
+      "name": "Demo User",
+      "email": "demo@example.com",
+      "phone": "01900000000",
+      "password": "demo1234",
+      "role": "USER"
+    }
+  ]
 }

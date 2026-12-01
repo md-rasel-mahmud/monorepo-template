@@ -32,7 +32,36 @@ Application metadata is centralized in [`app.config.json`](./app.config.json) an
     "web": 9001,
     "dashboard": 9002,
     "backend": 9003
-  }
+  },
+  "seedUsers": [
+    {
+      "key": "super_admin",
+      "label": "Super Admin",
+      "name": "Super Admin",
+      "email": "superadmin@example.com",
+      "phone": "01700000000",
+      "password": "superadmin123",
+      "role": "SUPER_ADMIN"
+    },
+    {
+      "key": "admin",
+      "label": "Admin",
+      "name": "Admin",
+      "email": "admin@example.com",
+      "phone": "01800000000",
+      "password": "admin123",
+      "role": "ADMIN"
+    },
+    {
+      "key": "demo_user",
+      "label": "Demo User",
+      "name": "Demo User",
+      "email": "demo@example.com",
+      "phone": "01900000000",
+      "password": "demo1234",
+      "role": "USER"
+    }
+  ]
 }
 ```
 
@@ -45,6 +74,18 @@ Application metadata is centralized in [`app.config.json`](./app.config.json) an
 - **Website**: `https://example.com`
 - **Email**: `[EMAIL_ADDRESS]`
 - **Ports**: web `9001` · dashboard `9002` · backend `9003`
+
+## Demo Credentials
+
+Seeded on first backend startup from [`app.config.json`](./app.config.json) → `seedUsers`:
+
+| Role | Name | Email | Phone | Password |
+| --- | --- | --- | --- | --- |
+| Super Admin | Super Admin | `superadmin@example.com` | `01700000000` | `superadmin123` |
+| Admin | Admin | `admin@example.com` | `01800000000` | `admin123` |
+| Demo User | Demo User | `demo@example.com` | `01900000000` | `demo1234` |
+
+Change these values in `app.config.json`, then run `pnpm docs:sync` to update this table. Existing database users are not overwritten by the seeder; remove them (or use a fresh database) to apply changed credentials.
 
 ## Ports
 
