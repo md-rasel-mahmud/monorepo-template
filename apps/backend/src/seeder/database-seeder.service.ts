@@ -3,6 +3,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { User } from "../modules/user/schema/user.schema";
 import { RolesEnum, collectionsName } from "../constant";
+import { APP_INFO, SeedUserInfo } from "../config";
 
 @Injectable()
 export class DatabaseSeederService implements OnModuleInit {
@@ -14,38 +15,48 @@ export class DatabaseSeederService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    await this.seedAdmins();
+    await this.seedUsers();
   }
 
-  private async seedAdmins() {
-    const superAdminExists = await this.userModel.exists({
-      role: RolesEnum.SUPER_ADMIN,
+  private async seedUsers() {
+    for (const seedUser of APP_INFO.seedUsers) {
+      await this.seedUser(seedUser);
+    }
+  }
+
+  private async seedUser(seedUser: SeedUserInfo) {
+    const role = this.resolveRole(seedUser.role);
+
+    const exists = await this.userModel.exists({
+      $or: [{ phone: seedUser.phone }, { email: seedUser.email }],
     });
 
-    const adminExists = await this.userModel.exists({ role: RolesEnum.ADMIN });
-
-    if (!superAdminExists) {
-      await this.userModel.create({
-        name: "Super Admin",
-        email: "superadmin@example.com",
-        phone: "01700000000",
-        password: "superadmin123",
-        role: RolesEnum.SUPER_ADMIN,
-        isActive: true,
-      });
-      this.logger.log("Super Admin created successfully!");
+    if (exists) {
+      return;
     }
 
-    if (!adminExists) {
-      await this.userModel.create({
-        name: "Admin",
-        email: "admin@example.com",
-        phone: "01800000000",
-        password: "admin123",
-        role: RolesEnum.ADMIN,
-        isActive: true,
-      });
-      this.logger.log("Admin created successfully!");
+    await this.userModel.create({
+      name: seedUser.name,
+      email: seedUser.email,
+      phone: seedUser.phone,
+      password: seedUser.password,
+      role,
+      isActive: true,
+    });
+
+    this.logger.log(`${seedUser.label} created successfully!`);
+  }
+
+  private resolveRole(role: string): RolesEnum {
+    const value = role.toUpperCase();
+    const knownRole = Object.values(RolesEnum).find(
+      (candidate) => candidate === value,
+    );
+
+    if (!knownRole) {
+      throw new Error(`Unsupported seed role "${role}" in app.config.json`);
     }
+
+    return knownRole;
   }
 }

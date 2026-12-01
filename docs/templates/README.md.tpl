@@ -30,6 +30,14 @@ Application metadata is centralized in [`app.config.json`](./app.config.json) an
 - **Email**: `{{email}}`
 - **Ports**: web `{{ports.web}}` · dashboard `{{ports.dashboard}}` · backend `{{ports.backend}}`
 
+## Demo Credentials
+
+Seeded on first backend startup from [`app.config.json`](./app.config.json) → `seedUsers`:
+
+{{seedUsers.table}}
+
+Change these values in `app.config.json`, then run `pnpm docs:sync` to update this table. Existing database users are not overwritten by the seeder; remove them (or use a fresh database) to apply changed credentials.
+
 ## Ports
 
 App ports are defined only in [`app.config.json`](./app.config.json) under `ports` — `.env` files do not set them.

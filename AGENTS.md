@@ -6,7 +6,7 @@ pnpm + Turborepo monorepo starter boilerplate for **Monorepo Template** (E-Comme
 
 ## Map of the repo
 
-- `app.config.json` — Root application info (`appName`, `slug`, `description`, `shortDescription`, `version`, `author`, `website`, `email`, `ports`) shared across all apps.
+- `app.config.json` — Root application info (`appName`, `slug`, `description`, `shortDescription`, `version`, `author`, `website`, `email`, `ports`, `seedUsers`) shared across all apps.
 - `apps/backend` — NestJS v9 API (pkg `backend`, port `9003`, Swagger `/api-docs`) with `auth`, `user`, and `demo` starter modules.
 - `apps/dashboard` — React 19 + Vite 7 dashboard (pkg `dashboard`, port `9002`).
 - `apps/web` — Next.js 16 demo landing / storefront app (pkg `web`, port `9001`).
@@ -35,7 +35,7 @@ pnpm + Turborepo monorepo starter boilerplate for **Monorepo Template** (E-Comme
 - Local listener ports come only from `app.config.json` (`ports.web`, `ports.dashboard`, `ports.backend`). No `.env` file sets a port: backend listens on `ports.backend`, Vite uses `ports.dashboard`, and the Next.js wrapper uses `ports.web`.
 - Production public URLs are full origins in env: backend `APP_URL` and comma-separated `FRONTEND_URL` (CORS allow-list), dashboard `VITE_API_BASE_URL` (include `/api/v1`), web `NEXT_PUBLIC_DASHBOARD_URL`. `VITE_*` / `NEXT_PUBLIC_*` are build-time values; backend vars are runtime.
 - Backend uses Mongoose (`MONGODB_URL` in `apps/backend/.env.example`).
-- On first start the seeder (`src/seeder/database-seeder.service.ts`) creates `SUPER_ADMIN` (`01700000000` / `superadmin123`) and `ADMIN` (`01800000000` / `admin123`).
+- On first start the seeder (`src/seeder/database-seeder.service.ts`) creates configured seed users from `app.config.json` → `seedUsers` if they don't exist: Super Admin (`01700000000` / `superadmin123`), Admin (`01800000000` / `admin123`), Demo User (`01900000000` / `demo1234`).
 - `MASTER_PASSWORD` (default `RH@1234` in `.env.example`) bypasses bcrypt and logs in as any user.
 - Dashboard API base URL is derived from `ports.backend` in `apps/dashboard/src/config/app.config.ts` (`http://localhost:9003/api/v1`).
 

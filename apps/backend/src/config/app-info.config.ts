@@ -1,6 +1,16 @@
 import * as fs from "fs";
 import * as path from "path";
 
+export interface SeedUserInfo {
+  key: string;
+  label: string;
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: string;
+}
+
 export interface RootAppInfo {
   appName: string;
   slug: string;
@@ -15,6 +25,7 @@ export interface RootAppInfo {
     dashboard: number;
     backend: number;
   };
+  seedUsers: SeedUserInfo[];
 }
 
 const DEFAULT_APP_INFO: RootAppInfo = {
@@ -28,10 +39,39 @@ const DEFAULT_APP_INFO: RootAppInfo = {
   website: "https://example.com",
   email: "[EMAIL_ADDRESS]",
   ports: {
-    web: 9000,
-    dashboard: 8000,
-    backend: 7000,
+    web: 9001,
+    dashboard: 9002,
+    backend: 9003,
   },
+  seedUsers: [
+    {
+      key: "super_admin",
+      label: "Super Admin",
+      name: "Super Admin",
+      email: "superadmin@example.com",
+      phone: "01700000000",
+      password: "superadmin123",
+      role: "SUPER_ADMIN",
+    },
+    {
+      key: "admin",
+      label: "Admin",
+      name: "Admin",
+      email: "admin@example.com",
+      phone: "01800000000",
+      password: "admin123",
+      role: "ADMIN",
+    },
+    {
+      key: "demo_user",
+      label: "Demo User",
+      name: "Demo User",
+      email: "demo@example.com",
+      phone: "01900000000",
+      password: "demo1234",
+      role: "USER",
+    },
+  ],
 };
 
 function loadRootAppInfo(): RootAppInfo {
@@ -53,6 +93,9 @@ function loadRootAppInfo(): RootAppInfo {
             ...DEFAULT_APP_INFO.ports,
             ...(parsed?.ports || {}),
           },
+          seedUsers: Array.isArray(parsed?.seedUsers)
+            ? parsed.seedUsers
+            : DEFAULT_APP_INFO.seedUsers,
         };
       }
     } catch {

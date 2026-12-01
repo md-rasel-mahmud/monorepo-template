@@ -24,12 +24,40 @@ if (!existsSync(TEMPLATE_DIR)) {
 
 const config = JSON.parse(readFileSync(CONFIG_FILE, 'utf8'))
 
+function formatSeedUsersTable(users = []) {
+  const header = '| Role | Name | Email | Phone | Password |'
+  const divider = '| --- | --- | --- | --- | --- |'
+  const rows = users.map((user) => {
+    const role = user.label || user.role || user.key || ''
+    const name = user.name || ''
+    const email = user.email || ''
+    const phone = user.phone || ''
+    const password = user.password || ''
+    return `| ${role} | ${name} | \`${email}\` | \`${phone}\` | \`${password}\` |`
+  })
+
+  return [header, divider, ...rows].join('\n')
+}
+
+function formatSeedUsersSummary(users = []) {
+  return users
+    .map((user) => {
+      const role = user.label || user.role || user.key || 'User'
+      const phone = user.phone ? `\`${user.phone}\`` : 'n/a'
+      const password = user.password ? `\`${user.password}\`` : 'n/a'
+      return `${role} (${phone} / ${password})`
+    })
+    .join(', ')
+}
+
 /**
  * Tokens that render something other than a single scalar from the config.
  * `config.json` dumps the whole file so docs can embed it verbatim.
  */
 const SPECIAL_TOKENS = {
   'config.json': () => JSON.stringify(config, null, 2),
+  'seedUsers.table': () => formatSeedUsersTable(config.seedUsers ?? []),
+  'seedUsers.summary': () => formatSeedUsersSummary(config.seedUsers ?? []),
 }
 
 function lookup(key) {
